@@ -3460,7 +3460,11 @@
         if (match.frequency !== 'always') localStorage.setItem('res_notif_seen_' + match.id, '1');
         if (match.style === 'banner') showInAppBanner(match, userName);
         else showInAppPopup(match, userName);
-        fetch('/api/notifications/ack', { method: 'POST' }).catch(() => {});
+        fetch('/api/notifications/ack', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: match.id })
+        }).catch(() => {});
       } catch {}
     }
 
