@@ -29,6 +29,10 @@
       line-height: 1.4;
       padding-bottom: calc(132px + var(--safe-bottom));
     }
+    body.player-open {
+      overflow: hidden;
+      height: 100vh;
+    }
 
     .app-shell {
       max-width: 960px;
@@ -1358,6 +1362,9 @@
     const audioEl = document.getElementById('audioEl');
     const fullPlayer = document.getElementById('fullPlayer');
     const miniPlayer = document.getElementById('miniPlayer');
+    new MutationObserver(() => {
+      document.body.classList.toggle('player-open', !fullPlayer.classList.contains('collapsed'));
+    }).observe(fullPlayer, { attributes: true, attributeFilter: ['class'] });
 
     function showToast(msg) {
       const t = document.getElementById('toast');
