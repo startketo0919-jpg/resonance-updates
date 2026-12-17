@@ -522,17 +522,19 @@
       transition: all 0.28s cubic-bezier(0.2, 0.85, 0.25, 1);
     }
     .full-player.banner-expanded {
+      padding: 0 !important;
       background: linear-gradient(180deg, #1b0f18 0%, #120a10 62%, #070507 100%);
     }
     .full-player.banner-expanded .fp-top {
       position: relative;
       z-index: 10;
+      padding: calc(16px + var(--safe-top)) 20px 0;
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
     }
     .full-player.banner-expanded .fp-main {
       position: static;
       justify-content: flex-end;
-      padding-top: 48vh;
+      padding: 46vh 20px calc(20px + var(--safe-bottom));
     }
     .full-player.banner-expanded .fp-main > *:not(.fp-art-wrap) {
       position: relative;
@@ -1240,7 +1242,7 @@
   </div>
 
   <!-- FULL-SCREEN PLAYER OVERLAY (SCREENSHOT 3) -->
-  <div id="fullPlayer" class="full-player collapsed banner-expanded">
+  <div id="fullPlayer" class="full-player collapsed">
     <div class="fp-top">
       <button id="collapsePlayerBtn" class="icon-btn">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
@@ -1257,7 +1259,7 @@
     <div id="fpSongView" class="fp-main">
       <div class="fp-art-wrap" onclick="toggleBannerExpand()">
         <img id="fpArt" class="fp-art" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" />
-        <div id="fpBannerHint" class="fp-banner-hint hidden">Tap banner to minimize</div>
+        <div id="fpBannerHint" class="fp-banner-hint hidden">Tap artwork to expand</div>
       </div>
       <h2 id="fpTitle" class="fp-title">Nothing playing</h2>
       <p id="fpArtist" class="fp-artist">Select a song to play</p>
