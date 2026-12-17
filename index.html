@@ -1242,7 +1242,7 @@
   </div>
 
   <!-- FULL-SCREEN PLAYER OVERLAY (SCREENSHOT 3) -->
-  <div id="fullPlayer" class="full-player collapsed">
+  <div id="fullPlayer" class="full-player collapsed banner-expanded">
     <div class="fp-top">
       <button id="collapsePlayerBtn" class="icon-btn">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
@@ -1257,7 +1257,7 @@
     </div>
 
     <div id="fpSongView" class="fp-main">
-      <div class="fp-art-wrap" onclick="toggleBannerExpand()">
+      <div id="fpArtWrap" class="fp-art-wrap" onclick="toggleBannerExpand()">
         <img id="fpArt" class="fp-art" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" />
         <div id="fpBannerHint" class="fp-banner-hint hidden">Tap artwork to expand</div>
       </div>
@@ -1761,11 +1761,66 @@
       } catch {}
     };
 
+    let bannerSwiped = false;
     window.toggleBannerExpand = () => {
+      if (bannerSwiped) { bannerSwiped = false; return; }
       fullPlayer.classList.toggle('banner-expanded');
       localStorage.setItem('res_banner_hint_seen', '1');
       document.getElementById('fpBannerHint')?.classList.add('hidden');
     };
+
+    (() => {
+      const wrap = document.getElementById('fpArtWrap');
+      if (!wrap) return;
+      let sx = 0, sy = 0, dx = 0, dy = 0, tracking = false, axis = '';
+      wrap.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        dx = 0; dy = 0; tracking = true; axis = ''; bannerSwiped = false;
+      }, { passive: true });
+      wrap.addEventListener('touchmove', (e) => {
+        if (!tracking || e.touches.length !== 1) return;
+        dx = e.touches[0].clientX - sx;
+        dy = e.touches[0].clientY - sy;
+        if (!axis && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
+          axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y';
+        }
+        if (axis === 'x') {
+          bannerSwiped = true;
+          e.preventDefault();
+          wrap.style.transition = 'none';
+          wrap.style.transform = `translateX(${dx * 0.28}px)`;
+        } else if (axis === 'y' && dy > 0) {
+          bannerSwiped = true;
+          e.preventDefault();
+          fullPlayer.style.transition = 'none';
+          fullPlayer.style.transform = `translateY(${dy}px)`;
+        }
+      }, { passive: false });
+      const endSwipe = () => {
+        if (!tracking) return;
+        tracking = false;
+        wrap.style.transition = '';
+        wrap.style.transform = '';
+        fullPlayer.style.transition = '';
+        fullPlayer.style.transform = '';
+        if (axis === 'x' && Math.abs(dx) > 55) {
+          if (dx < 0) nextTrack();
+          else prevTrack();
+          setTimeout(() => { bannerSwiped = false; }, 350);
+          return;
+        }
+        if (axis === 'y' && dy > 75) {
+          fullPlayer.classList.add('collapsed');
+          setTimeout(() => { bannerSwiped = false; }, 350);
+          return;
+        }
+        setTimeout(() => { bannerSwiped = false; }, 120);
+      };
+      wrap.addEventListener('touchend', endSwipe);
+      wrap.addEventListener('touchcancel', endSwipe);
+    })();
 
     function updateRepeatUI() {
       const btn = document.getElementById('fpRepeatBtn');
