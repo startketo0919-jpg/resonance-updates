@@ -564,7 +564,7 @@
     .full-player.banner-expanded .fp-art {
       width: 100vw;
       max-width: none;
-      height: 58vh;
+      height: 67vh;
       border-radius: 0;
       box-shadow: none;
       object-fit: cover;
@@ -1242,7 +1242,7 @@
   </div>
 
   <!-- FULL-SCREEN PLAYER OVERLAY (SCREENSHOT 3) -->
-  <div id="fullPlayer" class="full-player collapsed">
+  <div id="fullPlayer" class="full-player collapsed banner-expanded">
     <div class="fp-top">
       <button id="collapsePlayerBtn" class="icon-btn">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
@@ -1259,7 +1259,7 @@
     <div id="fpSongView" class="fp-main">
       <div class="fp-art-wrap" onclick="toggleBannerExpand()">
         <img id="fpArt" class="fp-art" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" />
-        <div id="fpBannerHint" class="fp-banner-hint hidden">Tap artwork to expand</div>
+        <div id="fpBannerHint" class="fp-banner-hint hidden">Tap artwork to resize</div>
       </div>
       <h2 id="fpTitle" class="fp-title">Nothing playing</h2>
       <p id="fpArtist" class="fp-artist">Select a song to play</p>
