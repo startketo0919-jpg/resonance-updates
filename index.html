@@ -29,10 +29,6 @@
       line-height: 1.4;
       padding-bottom: calc(132px + var(--safe-bottom));
     }
-    body.player-open {
-      overflow: hidden;
-      height: 100vh;
-    }
 
     .app-shell {
       max-width: 960px;
@@ -525,50 +521,49 @@
       cursor: pointer;
       transition: all 0.28s cubic-bezier(0.2, 0.85, 0.25, 1);
     }
+    .full-player.banner-expanded {
+      background: linear-gradient(180deg, #1b0f18 0%, #120a10 62%, #070507 100%);
+    }
     .full-player.banner-expanded .fp-top {
       position: relative;
       z-index: 10;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
     }
     .full-player.banner-expanded .fp-main {
-      justify-content: flex-end;
-      padding-top: 44vh;
-    }
-    .full-player.banner-expanded .fp-main > *:not(.fp-art-wrap) {
       position: relative;
-      z-index: 6;
+      z-index: 5;
+      justify-content: flex-end;
+      padding-top: 48vh;
     }
     .full-player.banner-expanded .fp-art-wrap {
-      position: fixed;
+      position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      width: 100vw;
+      width: 100%;
+      height: 58vh;
       margin: 0;
       z-index: 1;
+      overflow: hidden;
     }
     .full-player.banner-expanded .fp-art-wrap::after {
       content: '';
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0.6) 0%,
-        rgba(0, 0, 0, 0.15) 24%,
-        rgba(0, 0, 0, 0) 52%,
-        rgba(21, 14, 10, 0.72) 84%,
-        #150e0a 100%
-      );
+      background:
+        linear-gradient(to bottom, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.2) 26%, transparent 45%),
+        linear-gradient(to top, #120a10 0%, rgba(18, 10, 16, 0.78) 18%, transparent 42%);
     }
     .full-player.banner-expanded .fp-art {
-      width: 100vw;
-      max-width: none;
-      height: 58vh;
+      width: 100%;
+      height: 100%;
       border-radius: 0;
       box-shadow: none;
       object-fit: cover;
       display: block;
+      -webkit-mask-image: none;
+      mask-image: none;
     }
     .fp-banner-hint {
       position: absolute;
@@ -1242,7 +1237,7 @@
   </div>
 
   <!-- FULL-SCREEN PLAYER OVERLAY (SCREENSHOT 3) -->
-  <div id="fullPlayer" class="full-player collapsed banner-expanded">
+  <div id="fullPlayer" class="full-player collapsed">
     <div class="fp-top">
       <button id="collapsePlayerBtn" class="icon-btn">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
@@ -1259,7 +1254,7 @@
     <div id="fpSongView" class="fp-main">
       <div class="fp-art-wrap" onclick="toggleBannerExpand()">
         <img id="fpArt" class="fp-art" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" />
-        <div id="fpBannerHint" class="fp-banner-hint hidden">Tap artwork to resize</div>
+        <div id="fpBannerHint" class="fp-banner-hint hidden">Tap artwork to expand</div>
       </div>
       <h2 id="fpTitle" class="fp-title">Nothing playing</h2>
       <p id="fpArtist" class="fp-artist">Select a song to play</p>
@@ -1362,9 +1357,6 @@
     const audioEl = document.getElementById('audioEl');
     const fullPlayer = document.getElementById('fullPlayer');
     const miniPlayer = document.getElementById('miniPlayer');
-    new MutationObserver(() => {
-      document.body.classList.toggle('player-open', !fullPlayer.classList.contains('collapsed'));
-    }).observe(fullPlayer, { attributes: true, attributeFilter: ['class'] });
 
     function showToast(msg) {
       const t = document.getElementById('toast');
