@@ -3382,7 +3382,9 @@
           return;
         }
         if (info.apkUpdateAvailable) {
-          showApkUpdateModal(info);
+          if (manual || info.forceApkUpdate || !sessionStorage.getItem('res_dismissed_apk_' + info.apkVersionCode)) {
+            showApkUpdateModal(info);
+          }
           return;
         }
         if (manual) showToast(`You're up to date (v${info.installedApkName || '1.0.0'} • UI v${info.activeUiVersion || 1})`);
@@ -3401,7 +3403,7 @@
           ${closeBtn}
           <div class="center-notif-icon">🚀</div>
           <div style="font-size:1.2rem;font-weight:800;">Update Available (${verLabel})</div>
-          <div style="font-size:0.76rem;opacity:0.9;margin-top:4px;">Current: v${escapeHtml(info.installedApkName || '1.0.0')}</div>
+          <div style="font-size:0.76rem;opacity:0.9;margin-top:4px;">Installed: v${escapeHtml(info.installedApkName || '1.0.0')} (#${info.installedApkCode || 1}) → New: #${info.apkVersionCode || ''}</div>
         </div>
         <div style="padding:18px 20px 22px;text-align:center;">
           <div style="color:#d4d4dc;font-size:0.9rem;line-height:1.5;margin-bottom:16px;">${notes}</div>
@@ -3412,7 +3414,7 @@
             <div id="apkUpdTxt" class="song-sub" style="margin-top:6px;">Downloading update... 0%</div>
           </div>
           <button id="apkUpdBtn" onclick="startApkDownload('${escapeHtml(info.apkUrl || '').replace(/'/g, "\\'")}')" style="width:100%;padding:13px 18px;border:none;border-radius:999px;background:linear-gradient(135deg,#ff2a5f,#ff8a00);color:#fff;font-size:0.95rem;font-weight:800;cursor:pointer;">Update Now</button>
-          ${info.forceApkUpdate ? '' : `<button onclick="closeCenterNotif()" class="pill-outline" style="width:100%;margin-top:8px;padding:10px;">Later</button>`}
+          ${info.forceApkUpdate ? '' : `<button onclick="sessionStorage.setItem('res_dismissed_apk_${info.apkVersionCode || ''}','1'); closeCenterNotif();" class="pill-outline" style="width:100%;margin-top:8px;padding:10px;">Later</button>`}
         </div>
       `;
       document.getElementById('centerNotifBackdrop').classList.remove('hidden');
