@@ -530,10 +530,13 @@
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
     }
     .full-player.banner-expanded .fp-main {
-      position: relative;
-      z-index: 5;
+      position: static;
       justify-content: flex-end;
       padding-top: 48vh;
+    }
+    .full-player.banner-expanded .fp-main > *:not(.fp-art-wrap) {
+      position: relative;
+      z-index: 5;
     }
     .full-player.banner-expanded .fp-art-wrap {
       position: absolute;
