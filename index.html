@@ -1,0 +1,3500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Resonance</title>
+  <style>
+    :root {
+      --bg: #030303;
+      --surface: #121212;
+      --surface-2: #212121;
+      --surface-hover: #2c2c2c;
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #ffffff;
+      --muted: #aaaaaa;
+      --yt-red: #ff0033;
+      --green-avatar: #1d6f42;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: "Roboto", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+      padding-bottom: 132px;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    /* TOP HEADER */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(3, 3, 3, 0.92);
+      backdrop-filter: blur(14px);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-circle {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--yt-red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-s {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--green-avatar);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .quality-pill {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    /* CHIPS ROW */
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 4px 16px 14px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+
+    .chip {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: #ffffff;
+      color: #030303;
+      font-weight: 600;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 16px 10px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .pill-outline {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* SONG ROWS (EXACT YT MUSIC STYLE) */
+    .song-list { padding: 0 8px; }
+
+    .song-row {
+      display: grid;
+      grid-template-columns: 52px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .song-row:hover { background: rgba(255, 255, 255, 0.06); }
+    .song-row.playing { background: rgba(255, 255, 255, 0.1); }
+
+    .song-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 4px;
+      object-fit: cover;
+      background: var(--surface-2);
+    }
+
+    .song-info { min-width: 0; }
+    .song-title {
+      font-size: 0.94rem;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .song-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.1); }
+
+    /* SEARCH VIEW */
+    .search-bar-wrap {
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-pill {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--surface-2);
+      border-radius: 999px;
+      padding: 4px 12px;
+    }
+    .search-pill input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 0.96rem;
+      padding: 8px 6px;
+      outline: none;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 8px 16px 16px;
+    }
+    .cat-card {
+      background: #141414;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cat-card:hover { background: #1e1e1e; }
+    .cat-card span { font-size: 0.92rem; font-weight: 600; }
+
+    /* LIBRARY VIEW & 2x2 COLLAGE */
+    .lib-row {
+      display: grid;
+      grid-template-columns: 56px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 9px 16px;
+      cursor: pointer;
+    }
+    .lib-row:hover { background: rgba(255, 255, 255, 0.06); }
+
+    .collage {
+      width: 56px;
+      height: 56px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--surface-2);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+    }
+    .collage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .collage.single {
+      display: block;
+    }
+
+    .fab-new {
+      position: fixed;
+      right: 18px;
+      bottom: 148px;
+      background: #ffffff;
+      color: #030303;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 45;
+    }
+
+    /* PLAYLIST / LIBRARY DETAIL VIEW */
+    .detail-hero {
+      padding: 12px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(3, 3, 3, 0) 100%);
+    }
+    .detail-collage {
+      width: 196px;
+      height: 196px;
+      border-radius: 8px;
+      margin: 8px 0 16px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+    }
+    .detail-title { font-size: 1.5rem; font-weight: 700; margin: 0 0 6px; }
+    .detail-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; }
+
+    .detail-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .circle-action {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .circle-play-big {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #030303;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* FROM YOUR LIBRARY HORIZONTAL CARDS ON HOME */
+    .home-lib-strip {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 0 16px 16px;
+      scrollbar-width: none;
+    }
+    .home-lib-strip::-webkit-scrollbar { display: none; }
+    .home-lib-card {
+      width: 132px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .home-lib-card .collage {
+      width: 132px;
+      height: 132px;
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+
+    /* MINI PLAYER + BOTTOM NAV */
+    .bottom-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 80;
+      background: #121212;
+    }
+
+    .mini-player {
+      position: relative;
+      height: 62px;
+      background: #212121;
+      padding: 0 12px;
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .mini-progress-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: #ffffff;
+    }
+
+    .mini-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 4px;
+      object-fit: cover;
+      background: #333;
+    }
+
+    .bottom-nav {
+      height: 58px;
+      background: #0f0f0f;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .bnav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+    .bnav-btn.active { color: #ffffff; }
+
+    /* FULL-SCREEN PLAYER (SCREENSHOT 3 STYLE) */
+    .full-player {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: linear-gradient(180deg, #352417 0%, #150e0a 58%, #070504 100%);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 20px 20px;
+      overflow-y: auto;
+      transition: transform 0.24s ease, opacity 0.24s ease;
+    }
+    .full-player.collapsed {
+      transform: translateY(100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .fp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .fp-mode-pill {
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 999px;
+      padding: 3px;
+      display: flex;
+    }
+    .fp-mode-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fp-mode-btn.active {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .fp-main {
+      max-width: 460px;
+      width: 100%;
+      margin: 0 auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .fp-art-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+      transition: all 0.28s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+    .fp-art {
+      width: min(330px, 84vw);
+      height: min(330px, 84vw);
+      border-radius: 12px;
+      object-fit: cover;
+      background: #222;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.2, 0.85, 0.25, 1);
+    }
+    .full-player.banner-expanded .fp-top {
+      position: relative;
+      z-index: 10;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.7));
+    }
+    .full-player.banner-expanded .fp-main {
+      position: relative;
+      z-index: 5;
+      justify-content: flex-end;
+      padding-top: 40vh;
+    }
+    .full-player.banner-expanded .fp-art-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      margin: 0;
+      z-index: 1;
+    }
+    .full-player.banner-expanded .fp-art {
+      width: 100%;
+      height: 55vh;
+      border-radius: 0;
+      box-shadow: none;
+      -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+      mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+    }
+    .fp-banner-hint {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0, 0, 0, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 99px;
+      pointer-events: none;
+      animation: obPulseHint 1.4s ease-in-out infinite alternate;
+      z-index: 4;
+    }
+    .fp-banner-hint.hidden { display: none; }
+    @keyframes obPulseHint {
+      from { opacity: 0.75; transform: translateX(-50%) scale(0.97); }
+      to { opacity: 1; transform: translateX(-50%) scale(1.03); }
+    }
+    .fp-like-pill {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .fp-like-btn {
+      background: transparent;
+      border: none;
+      color: #fff;
+      padding: 8px 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fp-like-btn.liked { color: #ff4d6d; }
+    .fp-like-divider {
+      width: 1px;
+      height: 18px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .fp-title { font-size: 1.45rem; font-weight: 700; margin: 0 0 4px; }
+    .fp-artist { font-size: 0.95rem; color: rgba(255, 255, 255, 0.72); margin: 0 0 16px; }
+
+    .fp-pills {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 18px;
+      scrollbar-width: none;
+    }
+    .fp-pill {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fp-seek input[type="range"] {
+      width: 100%;
+      accent-color: #ffffff;
+      cursor: pointer;
+    }
+    .fp-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-top: 4px;
+    }
+
+    .fp-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+    }
+    .fp-play-big {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #ffffff;
+      color: #030303;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .fp-toggle.active { color: var(--yt-red); }
+
+    /* SHEET / MODAL */
+    @keyframes backdropFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes sheetSlideUp {
+      from { transform: translateY(42px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 220;
+    }
+    .modal-backdrop:not(.hidden) {
+      animation: backdropFadeIn 0.2s ease;
+    }
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+    .sheet {
+      background: #1f1f1f;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 20px 20px 0 0;
+      padding: 18px 18px 22px;
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+    }
+    .modal-backdrop:not(.hidden) .sheet {
+      animation: sheetSlideUp 0.26s cubic-bezier(0.2, 0.9, 0.25, 1);
+    }
+    .save-lib-list {
+      max-height: 44vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 10px 0 14px;
+    }
+    .save-lib-opt {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .save-lib-opt:active { transform: scale(0.98); }
+    .save-lib-opt.prefilled {
+      background: rgba(255, 42, 95, 0.14);
+      border-color: rgba(255, 42, 95, 0.45);
+    }
+    .save-lib-badge {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      background: #ff2a5f;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    @media (min-width: 640px) {
+      .sheet { border-radius: 16px; }
+    }
+    .sheet-item {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #fff;
+      text-align: left;
+      padding: 13px 10px;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .sheet-item:hover { background: rgba(255, 255, 255, 0.08); }
+
+    .status-toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #282828;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      z-index: 250;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .inapp-banner {
+      position: fixed;
+      top: 58px;
+      left: 12px;
+      right: 12px;
+      max-width: 520px;
+      margin: 0 auto;
+      z-index: 210;
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #fff;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: sheetSlideUp 0.25s ease;
+    }
+    @keyframes popInCenter {
+      0% { transform: scale(0.84); opacity: 0; }
+      70% { transform: scale(1.02); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .center-notif-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 260;
+      animation: backdropFadeIn 0.22s ease;
+    }
+    .center-notif-card {
+      width: 100%;
+      max-width: 390px;
+      background: #17171d;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78);
+      animation: popInCenter 0.34s cubic-bezier(0.2, 0.9, 0.25, 1);
+      position: relative;
+    }
+    .center-notif-hero {
+      padding: 26px 22px 20px;
+      text-align: center;
+      position: relative;
+    }
+    .center-notif-icon {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+      border: 2px solid rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+    .pro-perks-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+    .pro-perk-item {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #f3f3f3;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    }
+
+    .progress-card {
+      margin: 10px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .progress-bar-wrap {
+      width: 100%;
+      height: 5px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--yt-red);
+      transition: width 0.2s ease;
+    }
+
+    .hidden { display: none !important; }
+    .ob-overlay {
+      position: fixed; inset: 0; z-index: 9999;
+      background: radial-gradient(circle at top, #281016 0%, #090909 58%, #030303 100%);
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 28px 22px 26px; color: #fff;
+    }
+    .ob-overlay.hidden { display: none !important; }
+    .ob-stage {
+      flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; max-width: 420px; width: 100%; margin: 0 auto;
+    }
+    .ob-card {
+      width: 100%; animation: obSlideIn 0.36s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+    }
+    @keyframes obSlideIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .ob-eq {
+      display: inline-flex; align-items: flex-end; gap: 5px; height: 42px; margin-bottom: 14px;
+    }
+    .ob-eq span {
+      width: 6px; border-radius: 4px; background: #ff0033;
+      animation: obPulse 0.9s ease-in-out infinite alternate;
+    }
+    .ob-eq span:nth-child(2) { animation-delay: 0.18s; background: #ff4d6d; }
+    .ob-eq span:nth-child(3) { animation-delay: 0.36s; }
+    .ob-eq span:nth-child(4) { animation-delay: 0.54s; background: #ff4d6d; }
+    @keyframes obPulse {
+      from { height: 10px; opacity: 0.65; }
+      to { height: 40px; opacity: 1; }
+    }
+    .ob-badge {
+      display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #ff6b81; background: rgba(255,0,51,0.14);
+      border: 1px solid rgba(255,0,51,0.35); padding: 4px 10px; border-radius: 99px; margin-bottom: 12px;
+    }
+    .ob-title { font-size: 1.45rem; font-weight: 800; margin-bottom: 8px; line-height: 1.25; }
+    .ob-desc { font-size: 0.92rem; color: #c7c7c7; line-height: 1.5; margin-bottom: 14px; }
+    .ob-box {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px; padding: 14px 16px; text-align: left; font-size: 0.84rem;
+      color: #dedede; line-height: 1.5;
+    }
+    .ob-box b { color: #fff; }
+    .ob-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 16px; }
+    .ob-dot {
+      width: 8px; height: 8px; border-radius: 99px; background: rgba(255,255,255,0.22);
+      transition: all 0.25s ease;
+    }
+    .ob-dot.active { width: 24px; background: #ff0033; }
+    .ob-nav {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      max-width: 420px; width: 100%; margin: 0 auto;
+    }
+    .ob-btn {
+      flex: 1; padding: 12px 18px; border-radius: 99px; font-weight: 700; font-size: 0.94rem;
+      border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08); color: #fff;
+      cursor: pointer;
+    }
+    .ob-btn.primary { background: #fff; color: #050505; border: none; }
+    .ob-btn:disabled { opacity: 0.35; cursor: default; }
+    .auth-overlay {
+      position: fixed; inset: 0; z-index: 9500;
+      background: radial-gradient(circle at top, #281016 0%, #090909 55%, #030303 100%);
+      display: flex; flex-direction: column; justify-content: center; padding: 24px;
+      overflow-y: auto;
+    }
+    .auth-overlay.hidden { display: none !important; }
+    .auth-card {
+      max-width: 400px; width: 100%; margin: 0 auto;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 18px; padding: 22px 20px;
+    }
+    .auth-tabs { display: flex; gap: 6px; background: rgba(255,255,255,0.06); border-radius: 99px; padding: 4px; margin-bottom: 16px; }
+    .auth-tab {
+      flex: 1; padding: 9px; border-radius: 99px; border: none; background: transparent;
+      color: #aaa; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+    }
+    .auth-tab.active { background: #fff; color: #050505; }
+    .auth-input {
+      width: 100%; background: #1c1c1c; color: #fff; border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px; padding: 12px 14px; font-size: 0.94rem; margin-bottom: 10px; outline: none;
+    }
+    .auth-input:focus { border-color: #ff4d6d; }
+    .auth-submit {
+      width: 100%; padding: 13px; border-radius: 99px; border: none;
+      background: linear-gradient(135deg, #ff2a5f, #ff7b39); color: #fff;
+      font-weight: 800; font-size: 0.96rem; cursor: pointer; margin-top: 4px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .auth-submit:active { transform: scale(0.97); opacity: 0.9; }
+    .auth-submit:disabled { opacity: 0.65; cursor: not-allowed; transform: none; }
+    .btn-spinner {
+      width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,0.35);
+      border-top-color: #fff; border-radius: 50%; display: inline-block;
+      animation: btnSpin 0.7s linear infinite;
+    }
+    @keyframes btnSpin { to { transform: rotate(360deg); } }
+    .auth-msg {
+      font-size: 0.82rem; border-radius: 10px; padding: 9px 12px; margin-bottom: 10px;
+      display: none; line-height: 1.4;
+    }
+    .auth-msg.err { display: block; background: rgba(255,60,80,0.16); border: 1px solid rgba(255,60,80,0.4); color: #ff8a98; }
+    .auth-msg.ok { display: block; background: rgba(29,185,84,0.16); border: 1px solid rgba(29,185,84,0.4); color: #6ee799; }
+    .auth-link {
+      background: none; border: none; color: #ff7b93; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; padding: 4px 0; transition: opacity 0.12s ease;
+    }
+    .auth-link:active { opacity: 0.6; }
+    .auth-link:disabled { opacity: 0.5; cursor: default; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="status-toast hidden"></div>
+  <div id="onboardingOverlay" class="ob-overlay hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;max-width:420px;width:100%;margin:0 auto;">
+      <div style="display:flex;align-items:center;gap:8px;font-weight:800;font-size:1rem;">
+        <img src="/logo.png" alt="" style="width:26px;height:26px;border-radius:7px;object-fit:cover;" />
+        Resonance
+      </div>
+      <span id="obStepLabel" style="font-size:0.8rem;color:#aaa;">1 / 5</span>
+    </div>
+    <div id="obStage" class="ob-stage"></div>
+    <div>
+      <div id="obDots" class="ob-dots"></div>
+      <div class="ob-nav">
+        <button id="obPrevBtn" class="ob-btn">Previous</button>
+        <button id="obNextBtn" class="ob-btn primary">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="authOverlay" class="auth-overlay hidden">
+    <div class="auth-card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <img src="/logo.png" alt="Resonance" style="width:36px;height:36px;border-radius:9px;object-fit:cover;" />
+        <div>
+          <div style="font-weight:800;font-size:1.15rem;">Resonance</div>
+          <div style="font-size:0.78rem;color:#aaa;">Sign in to sync playlists &amp; listen anywhere</div>
+        </div>
+      </div>
+      <div class="auth-tabs">
+        <button id="authTabLogin" class="auth-tab active" onclick="setAuthMode('login')">Sign In</button>
+        <button id="authTabSignup" class="auth-tab" onclick="setAuthMode('signup')">Create Account</button>
+      </div>
+      <div id="authFormBody"></div>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- VIEW 1: HOME -->
+    <section id="view-home">
+      <header class="topbar">
+        <div class="brand">
+          <img src="/logo.png" alt="Resonance" style="width:28px;height:28px;border-radius:7px;object-fit:cover;" />
+          <span>Resonance</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="icon-btn" onclick="openSettingsSheet()" title="Settings" style="width:auto;padding:0;">
+            <div class="avatar-s">R</div>
+          </button>
+        </div>
+      </header>
+
+      <div class="chips-row" id="moodChips">
+        <button class="chip active" data-mood="">All</button>
+        <button class="chip" data-mood="Romance">Romance</button>
+        <button class="chip" data-mood="Relax">Relax</button>
+        <button class="chip" data-mood="Feel good">Feel good</button>
+        <button class="chip" data-mood="Energise">Energise</button>
+      </div>
+
+      <div class="section-head">
+        <h2>Song mixes</h2>
+        <div style="display:flex;gap:8px;">
+          <button id="homeShuffleBtn" class="pill-outline">Shuffle</button>
+          <button id="homePlayAllBtn" class="pill-outline">Play all</button>
+        </div>
+      </div>
+      <div id="homeSongList" class="song-list"></div>
+
+      <div class="section-head" style="margin-top:16px;">
+        <h2>From your library</h2>
+        <button class="pill-outline" onclick="switchTab('library')">See all</button>
+      </div>
+      <div id="homeLibStrip" class="home-lib-strip"></div>
+    </section>
+
+    <!-- VIEW 2: SEARCH -->
+    <section id="view-search" class="hidden">
+      <div class="search-bar-wrap">
+        <button class="icon-btn" onclick="switchTab('home')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <div class="search-pill">
+          <input id="searchInput" type="text" placeholder="Type to search" />
+          <button id="searchClearBtn" class="icon-btn hidden" title="Clear">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+        <button id="searchBtn" class="pill-outline" style="background:#fff;color:#030303;border:none;">Search</button>
+      </div>
+
+      <div id="searchCategories" class="cat-grid">
+        <div class="cat-card" onclick="quickSearch('new hindi songs 2026')">
+          <span>New releases</span>
+        </div>
+        <div class="cat-card" onclick="quickSearch('top bollywood charts')">
+          <span>Charts</span>
+        </div>
+        <div class="cat-card" onclick="quickSearch('lofi chill songs')">
+          <span>Moods and genres</span>
+        </div>
+        <div class="cat-card" onclick="openLinkPlaylistModal()">
+          <span>Sync YT Playlist URL</span>
+        </div>
+      </div>
+
+      <div id="searchResultsList" class="song-list"></div>
+    </section>
+
+    <!-- VIEW 3: LIBRARY -->
+    <section id="view-library" class="hidden">
+      <header class="topbar">
+        <div class="brand"><span>Library</span></div>
+        <div class="topbar-actions">
+          <button class="icon-btn" onclick="syncAllLibraries()" title="Sync all linked playlists">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46A7.93 7.93 0 0 0 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74A7.93 7.93 0 0 0 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
+          </button>
+          <button class="icon-btn" onclick="switchTab('search')" title="Search">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          </button>
+          <button class="icon-btn" onclick="openSettingsSheet()" title="Settings" style="width:auto;padding:0;">
+            <div class="avatar-s">R</div>
+          </button>
+        </div>
+      </header>
+
+      <div class="chips-row" id="libFilterChips">
+        <button class="chip active" data-filter="all">Playlists</button>
+        <button class="chip" data-filter="downloads">Downloads</button>
+        <button class="chip" data-filter="synced">Live Synced</button>
+        <button class="chip" data-filter="local">Custom</button>
+      </div>
+
+      <div id="libraryList" style="padding-bottom:100px;"></div>
+
+      <button id="fabNewLib" class="fab-new" onclick="openNewLibrarySheet()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        New
+      </button>
+    </section>
+
+    <!-- VIEW 4: LIBRARY / PLAYLIST DETAIL (SCREENSHOT 5) -->
+    <section id="view-detail" class="hidden">
+      <div class="topbar" style="background:transparent;">
+        <button class="icon-btn" onclick="switchTab('library')">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </button>
+        <div class="topbar-actions">
+          <button id="detailSyncBtn" class="pill-outline hidden" onclick="syncActiveLibrary(false)">Sync</button>
+          <button class="icon-btn" onclick="openLibraryMenu(activeLibId)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="detail-hero">
+        <div id="detailCollage" class="collage detail-collage"></div>
+        <h1 id="detailTitle" class="detail-title">Playlist</h1>
+        <div id="detailSub" class="detail-sub">Suyash • 0 songs</div>
+
+        <div class="detail-actions">
+          <button class="circle-action" onclick="saveActiveLibraryOffline()" title="Save Offline in App">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14v-4H8l4-4 4 4h-3v4h-2z" transform="rotate(180 12 12)"/></svg>
+          </button>
+          <button class="circle-action" onclick="downloadActiveLibrary()" title="Download MP3s to Storage">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          </button>
+          <button class="circle-action" onclick="renameActiveLibrary()" title="Rename">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1.003 1.003 0 0 0 0-1.42l-2.34-2.34a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.82z"/></svg>
+          </button>
+          <button class="circle-action" onclick="shufflePlayActiveLibrary()" title="Shuffle Play">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+          </button>
+          <button class="circle-play-big" onclick="playActiveLibrary()" title="Play All">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="song-row" style="padding:8px 16px;" onclick="switchTab('search')">
+        <div style="width:52px;height:52px;border-radius:4px;background:#212121;display:flex;align-items:center;justify-content:center;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        </div>
+        <div class="song-info"><div class="song-title">Add a song</div></div>
+      </div>
+
+      <div id="detailTracks" class="song-list" style="padding-bottom:100px;"></div>
+    </section>
+
+    <!-- SHARED DOWNLOAD PROGRESS CARD -->
+    <div id="progressCard" class="progress-card hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div>
+          <div id="jobTitle" style="font-weight:700;font-size:0.95rem;">Downloading...</div>
+          <div id="jobSummary" class="song-sub">Preparing...</div>
+        </div>
+        <button id="cancelBtn" class="pill-outline">Cancel</button>
+      </div>
+      <div class="progress-bar-wrap"><div id="overallBar" class="progress-bar-fill"></div></div>
+      <div id="jobTrackList"></div>
+      <div id="doneActions" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM MINI PLAYER + 3-TAB NAVIGATION -->
+  <div class="bottom-dock">
+    <div id="miniPlayer" class="mini-player">
+      <div id="miniProgressLine" class="mini-progress-line"></div>
+      <img id="miniThumb" class="mini-thumb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" />
+      <div class="song-info">
+        <div id="miniTitle" class="song-title">Resonance</div>
+        <div id="miniSub" class="song-sub">Tap any song to play</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:4px;" onclick="event.stopPropagation()">
+        <button id="miniDownloadBtn" class="icon-btn" title="Download MP3">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        </button>
+        <button id="miniPlayBtn" class="icon-btn" title="Play/Pause">
+          <svg id="miniPlayIcon" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <nav class="bottom-nav">
+      <button class="bnav-btn active" data-tab="home">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span>Home</span>
+      </button>
+      <button class="bnav-btn" data-tab="search">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <span>Search</span>
+      </button>
+      <button class="bnav-btn" data-tab="library">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z"/></svg>
+        <span>Library</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- FULL-SCREEN PLAYER OVERLAY (SCREENSHOT 3) -->
+  <div id="fullPlayer" class="full-player collapsed">
+    <div class="fp-top">
+      <button id="collapsePlayerBtn" class="icon-btn">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+      </button>
+      <div class="fp-mode-pill">
+        <button id="fpTabSong" class="fp-mode-btn active">Song</button>
+        <button id="fpTabQueue" class="fp-mode-btn">Up Next</button>
+      </div>
+      <button id="fpMenuBtn" class="icon-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+      </button>
+    </div>
+
+    <div id="fpSongView" class="fp-main">
+      <div class="fp-art-wrap" onclick="toggleBannerExpand()">
+        <img id="fpArt" class="fp-art" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" />
+        <div id="fpBannerHint" class="fp-banner-hint hidden">Tap artwork to expand</div>
+      </div>
+      <h2 id="fpTitle" class="fp-title">Nothing playing</h2>
+      <p id="fpArtist" class="fp-artist">Select a song to play</p>
+
+      <div class="fp-pills">
+        <div class="fp-like-pill">
+          <button id="fpLikeBtn" class="fp-like-btn" onclick="toggleLikeCurrent('like')" title="Like">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+            <span id="fpLikeTxt">Like</span>
+          </button>
+          <span class="fp-like-divider"></span>
+          <button id="fpDislikeBtn" class="fp-like-btn" onclick="toggleLikeCurrent('dislike')" title="Dislike">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg>
+          </button>
+        </div>
+        <button class="fp-pill" onclick="downloadCurrentTrack()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          Download
+        </button>
+        <button class="fp-pill" onclick="saveCurrentOffline()">Save Offline</button>
+        <button class="fp-pill" onclick="saveCurrentToLibrary()">+ Save</button>
+      </div>
+
+      <div class="fp-seek">
+        <input id="fpSeek" type="range" min="0" max="100" value="0" />
+        <div class="fp-times">
+          <span id="fpCurrentTime">0:00</span>
+          <span id="fpDuration">0:00</span>
+        </div>
+      </div>
+
+      <div class="fp-controls">
+        <button id="fpShuffleBtn" class="icon-btn fp-toggle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+        </button>
+        <button id="fpPrevBtn" class="icon-btn">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button id="fpPlayBtn" class="fp-play-big">
+          <svg id="fpPlayIcon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button id="fpNextBtn" class="icon-btn">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+        <button id="fpRepeatBtn" class="icon-btn fp-toggle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="fpQueueView" class="fp-main hidden" style="justify-content:flex-start;">
+      <div id="fpQueueList" class="song-list"></div>
+    </div>
+  </div>
+
+  <!-- MODAL SHEET -->
+  <div id="modalBackdrop" class="modal-backdrop hidden" onclick="closeModal()">
+    <div id="modalSheet" class="sheet" onclick="event.stopPropagation()"></div>
+  </div>
+  <div id="inAppBanner" class="inapp-banner hidden"></div>
+  <div id="centerNotifBackdrop" class="center-notif-backdrop hidden" onclick="if(event.target===this)closeCenterNotif()">
+    <div id="centerNotifCard" class="center-notif-card" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <audio id="audioEl" preload="none"></audio>
+
+  <script>
+    const PLAY_SVG = '<path d="M8 5v14l11-7z"/>';
+    const PAUSE_SVG = '<path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>';
+    let isNativePlayer = false;
+    let homeTracks = [];
+    let searchResults = [];
+    let libraries = [];
+    let offlineTracks = [];
+    let appSettings = { playbackQuality: 'highest', downloadQuality: '320', batchFormat: 'zip' };
+    let activeLibId = null;
+    let libFilter = 'all';
+    let playQueue = [];
+    let playIndex = -1;
+    let radioMode = false;
+    let radioFetching = false;
+    let lastSeenErrorSeq = 0;
+    let shuffleOn = false;
+    let repeatMode = 'off';
+    let isSeeking = false;
+    let currentView = 'home';
+    let isQueueInteracting = false;
+    let lastQueueRenderKey = '';
+
+    async function checkOnline() {
+      if (!navigator.onLine) return false;
+      try {
+        const h = await fetch('/api/health').then((r) => r.json());
+        return typeof h.online === 'boolean' ? h.online : true;
+      } catch {
+        return navigator.onLine;
+      }
+    }
+
+    const audioEl = document.getElementById('audioEl');
+    const fullPlayer = document.getElementById('fullPlayer');
+    const miniPlayer = document.getElementById('miniPlayer');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+    function showActionToast(msg, actionLabel, onAction) {
+      const t = document.getElementById('toast');
+      t.innerHTML = `<span style="display:inline-flex;align-items:center;gap:12px;"><span>${escapeHtml(msg)}</span><button id="toastActionBtn" style="background:#fff;color:#050505;border:none;border-radius:99px;padding:4px 12px;font-size:0.78rem;font-weight:800;cursor:pointer;">${escapeHtml(actionLabel)}</button></span>`;
+      t.classList.remove('hidden');
+      document.getElementById('toastActionBtn').onclick = () => {
+        clearTimeout(t._timer);
+        t.classList.add('hidden');
+        onAction();
+      };
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 4500);
+    }
+    function escapeHtml(s) {
+      return String(s || '').replace(/\uFFFD+/g, '•').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function upgradeThumb(url) {
+      let u = String(url || '');
+      if (!u) return '';
+      if (u.includes('googleusercontent.com') || u.includes('ggpht.com')) {
+        u = u.replace(/=w\d+-h\d+[^\s]*/g, '=w544-h544-l90-rj').replace(/=s\d+[^\s]*/g, '=s544-c');
+      }
+      if (u.includes('i.ytimg.com/vi/')) {
+        u = u.replace('/mqdefault.jpg', '/hqdefault.jpg').replace('/default.jpg', '/hqdefault.jpg').replace('/hq720.jpg', '/hqdefault.jpg');
+      }
+      return u;
+    }
+    window.imgFallback = (el, vid) => {
+      const step = el.dataset.fb || '0';
+      if (step === '0' && vid) {
+        el.dataset.fb = '1';
+        el.src = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`;
+      } else if (step === '1' && vid) {
+        el.dataset.fb = '2';
+        el.src = `https://i.ytimg.com/vi/${vid}/mqdefault.jpg`;
+      } else {
+        el.onerror = null;
+        el.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23222"/><text x="50" y="60" font-size="40" text-anchor="middle" fill="%23777">♪</text></svg>';
+      }
+    };
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+    }
+    function formatBytes(bytes) {
+      if (!bytes) return '';
+      const mb = bytes / (1024 * 1024);
+      return mb >= 1 ? `${mb.toFixed(1)} MB` : `${Math.round(bytes / 1024)} KB`;
+    }
+    function openModal(html) {
+      document.getElementById('modalSheet').innerHTML = html;
+      document.getElementById('modalBackdrop').classList.remove('hidden');
+    }
+    function closeModal() {
+      document.getElementById('modalBackdrop').classList.add('hidden');
+    }
+
+    function renderCollageHtml(tracks, extraClass = '') {
+      const items = (tracks || []).filter((t) => t && t.thumbnail).slice(0, 4);
+      if (items.length >= 4) {
+        return `<div class="collage ${extraClass}">${items.map((t) => `<img src="${escapeHtml(upgradeThumb(t.thumbnail))}" alt="" loading="lazy" onerror="imgFallback(this,'${escapeHtml(t.id || '')}')"/>`).join('')}</div>`;
+      }
+      if (items.length > 0) {
+        return `<div class="collage single ${extraClass}"><img src="${escapeHtml(upgradeThumb(items[0].thumbnail))}" alt="" loading="lazy" onerror="imgFallback(this,'${escapeHtml(items[0].id || '')}')"/></div>`;
+      }
+      return `<div class="collage single ${extraClass}" style="display:flex;align-items:center;justify-content:center;color:#777;">♪</div>`;
+    }
+
+    // --- NAVIGATION ---
+    let activeAlbum = null;
+    let activeOfflineGroup = null;
+    window.handleAndroidBack = () => {
+      if (!document.getElementById('modalBackdrop').classList.contains('hidden')) {
+        closeModal();
+        return 'handled';
+      }
+      if (!fullPlayer.classList.contains('collapsed')) {
+        fullPlayer.classList.add('collapsed');
+        switchTab('home');
+        return 'handled';
+      }
+      if (currentView === 'detail') {
+        if (activeAlbum) {
+          activeAlbum = null;
+          switchTab('search');
+        } else {
+          activeOfflineGroup = null;
+          switchTab('library');
+        }
+        return 'handled';
+      }
+      if (currentView !== 'home') {
+        switchTab('home');
+        return 'handled';
+      }
+      return 'exit';
+    };
+
+    function switchTab(tab) {
+      currentView = tab;
+      if (tab !== 'detail') {
+        activeAlbum = null;
+        activeOfflineGroup = null;
+      }
+      ['home', 'search', 'library', 'detail'].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== tab);
+      });
+      document.querySelectorAll('.bnav-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === (tab === 'detail' ? 'library' : tab));
+      });
+      if (tab === 'library') loadLibraries(false);
+      window.scrollTo(0, 0);
+    }
+    document.querySelectorAll('.bnav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // --- HOME TAB ---
+    async function loadHome(mood = '') {
+      if (!(await checkOnline())) {
+        document.getElementById('homeSongList').innerHTML =
+          '<div class="song-sub" style="padding:12px 0;">You\'re offline. Open <b>Library → Downloads</b> to play saved songs.</div>';
+        return;
+      }
+      try {
+        const res = await fetch(`/api/home?mood=${encodeURIComponent(mood)}`);
+        const data = await res.json();
+        homeTracks = data.tracks || [];
+        document.getElementById('homeSongList').innerHTML = homeTracks.length
+          ? renderSongRows(homeTracks, 'home')
+          : '<div class="song-sub" style="padding:12px 0;">Could not load mixes right now.</div>';
+      } catch {
+        document.getElementById('homeSongList').innerHTML =
+          '<div class="song-sub" style="padding:12px 0;">You\'re offline. Open <b>Library → Downloads</b> to play saved songs.</div>';
+      }
+    }
+
+    document.querySelectorAll('#moodChips .chip').forEach((c) => {
+      c.addEventListener('click', () => {
+        document.querySelectorAll('#moodChips .chip').forEach((x) => x.classList.remove('active'));
+        c.classList.add('active');
+        loadHome(c.dataset.mood);
+      });
+    });
+
+    document.getElementById('homePlayAllBtn').addEventListener('click', () => {
+      if (homeTracks.length) playQueueAt(homeTracks, 0, true, false);
+    });
+    document.getElementById('homeShuffleBtn').addEventListener('click', () => {
+      if (homeTracks.length) shufflePlay(homeTracks, true);
+    });
+
+    function isTrackOffline(id) {
+      return Boolean(id && offlineTracks.some((x) => x.id === id));
+    }
+
+    function renderSongRows(tracks, source) {
+      const offlineIds = new Set(offlineTracks.map((x) => x.id));
+      return tracks
+        .map(
+          (t, i) => {
+            const dlIcon = (source !== 'offline' && offlineIds.has(t.id))
+              ? `<span title="Saved offline" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#1db954;color:#000;flex-shrink:0;margin-right:4px;"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></span>`
+              : '';
+            return `
+          <div class="song-row" onclick="playFrom('${source}', ${i})">
+            <img class="song-thumb" src="${escapeHtml(upgradeThumb(t.thumbnail))}" alt="" loading="lazy" onerror="imgFallback(this,'${escapeHtml(t.id || '')}')" />
+            <div class="song-info">
+              <div class="song-title" style="display:flex;align-items:center;">${dlIcon}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(t.title)}</span></div>
+              <div class="song-sub">${escapeHtml(t.uploader)}${t.duration ? ' • ' + t.duration : ''}</div>
+            </div>
+            <button class="icon-btn" onclick="event.stopPropagation(); openTrackMenu('${source}', ${i})">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            </button>
+          </div>
+        `;
+          }
+        )
+        .join('');
+    }
+
+    function getTrackListBySource(source) {
+      if (source === 'home') return homeTracks;
+      if (source === 'search') return searchResults;
+      if (source === 'offline') return offlineTracks;
+      if (source === 'detail') {
+        if (activeAlbum) return activeAlbum.tracks || [];
+        if (activeOfflineGroup) return getOfflineGroupTracks(activeOfflineGroup);
+        const lib = libraries.find((l) => l.id === activeLibId);
+        return lib ? lib.tracks : [];
+      }
+      return playQueue;
+    }
+
+    window.playFrom = (source, i) => {
+      const list = getTrackListBySource(source);
+      if (source === 'search' || source === 'home') {
+        const t = list[i];
+        if (t) playQueueAt([t], 0, true);
+        return;
+      }
+      playQueueAt(list, i, source !== 'offline' && !activeOfflineGroup);
+    };
+
+    window.openTrackMenu = (source, i) => {
+      const list = getTrackListBySource(source);
+      const t = list[i];
+      if (!t) return;
+      const removeBtn = source === 'detail'
+        ? `<button class="sheet-item" onclick="closeModal(); removeTrackFromActive('${t.id}')">Remove from library</button>`
+        : source === 'offline'
+          ? `<button class="sheet-item" style="color:#ff6b81;" onclick="closeModal(); removeOfflineTrack('${t.id}')">Remove offline copy</button>`
+          : '';
+      openModal(`
+        <div style="font-weight:700;margin-bottom:8px;">${escapeHtml(t.title)}</div>
+        <button class="sheet-item" onclick="closeModal(); playFrom('${source}', ${i})">Play now</button>
+        <button class="sheet-item" onclick="closeModal(); openAddToLibraryModal([getTrackListBySource('${source}')[${i}]])">Add to library (without downloading)</button>
+        ${source !== 'offline' ? `<button class="sheet-item" onclick="closeModal(); saveOfflineJob({ playlistTitle: getTrackListBySource('${source}')[${i}].title, tracks: [getTrackListBySource('${source}')[${i}]] })">Save offline in app (no internet needed)</button>` : ''}
+        <button class="sheet-item" onclick="closeModal(); startJob({ playlistTitle: getTrackListBySource('${source}')[${i}].title, tracks: [getTrackListBySource('${source}')[${i}]], forceFormat: 'unzipped' })">Download MP3 to storage (${appSettings.downloadQuality}k)</button>
+        ${removeBtn}
+      `);
+    };
+
+    // --- SEARCH TAB ---
+    const searchInput = document.getElementById('searchInput');
+    const searchClearBtn = document.getElementById('searchClearBtn');
+    searchInput.addEventListener('input', () => searchClearBtn.classList.toggle('hidden', !searchInput.value));
+    searchClearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      searchClearBtn.classList.add('hidden');
+      document.getElementById('searchResultsList').innerHTML = '';
+      document.getElementById('searchCategories').classList.remove('hidden');
+    });
+
+    async function runSearch() {
+      const q = searchInput.value.trim();
+      if (!q) return;
+      const btn = document.getElementById('searchBtn');
+      btn.textContent = '...';
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(q)}&limit=20`);
+        const data = await res.json();
+        searchResults = data.results || [];
+        const albums = data.albums || [];
+        document.getElementById('searchCategories').classList.add('hidden');
+        const albumsHtml = albums.length
+          ? `<div style="padding:10px 16px 4px;font-weight:700;font-size:0.95rem;">Albums</div>
+             <div style="display:flex;gap:12px;overflow-x:auto;padding:6px 16px 12px;">
+               ${albums.map((a) => `
+                 <div style="min-width:132px;max-width:132px;cursor:pointer;" onclick="openAlbum('${escapeHtml(a.browseId)}')">
+                   <img src="${escapeHtml(upgradeThumb(a.thumbnail))}" style="width:132px;height:132px;border-radius:8px;object-fit:cover;background:#222;" loading="lazy"/>
+                   <div class="song-title" style="margin-top:6px;font-size:0.86rem;">${escapeHtml(a.title)}</div>
+                   <div class="song-sub" style="font-size:0.75rem;">${escapeHtml(a.subtitle)}</div>
+                 </div>
+               `).join('')}
+             </div>
+             <div style="padding:6px 16px 4px;font-weight:700;font-size:0.95rem;">Songs</div>`
+          : '';
+        document.getElementById('searchResultsList').innerHTML = albumsHtml + renderSongRows(searchResults, 'search');
+      } catch (err) {
+        showToast(err.message);
+      } finally {
+        btn.textContent = 'Search';
+      }
+    }
+
+    window.openAlbum = async (browseId) => {
+      try {
+        showToast('Loading album...');
+        const res = await fetch(`/api/album?browseId=${encodeURIComponent(browseId)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to load album');
+        activeAlbum = data;
+        activeOfflineGroup = null;
+        switchTab('detail');
+        renderDetailView();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+    document.getElementById('searchBtn').addEventListener('click', runSearch);
+    searchInput.addEventListener('keydown', (e) => e.key === 'Enter' && runSearch());
+    window.quickSearch = (q) => { searchInput.value = q; searchClearBtn.classList.remove('hidden'); runSearch(); };
+
+    // --- LIBRARY & LIVE SYNC ---
+    async function loadLibraries(autoSyncActive = false) {
+      const res = await fetch('/api/libraries');
+      const data = await res.json();
+      libraries = data.libraries || [];
+      renderLibraryList();
+      renderHomeLibraries();
+      if (currentView === 'detail') renderDetailView();
+      if (autoSyncActive && activeLibId) {
+        const lib = libraries.find((l) => l.id === activeLibId);
+        if (lib && lib.sourceUrl) syncActiveLibrary(true);
+      }
+    }
+
+    function renderHomeLibraries() {
+      const strip = document.getElementById('homeLibStrip');
+      if (!libraries.length) {
+        strip.innerHTML = '<div class="song-sub" style="padding:8px 0;">No saved libraries yet. Tap Library to create or sync one.</div>';
+        return;
+      }
+      strip.innerHTML = libraries
+        .map(
+          (l) => `
+          <div class="home-lib-card" onclick="openLibraryDetail('${l.id}')">
+            ${renderCollageHtml(l.tracks)}
+            <div class="song-title">${escapeHtml(l.name)}</div>
+            <div class="song-sub">${l.tracks.length} songs${l.sourceUrl ? ' • Synced' : ''}</div>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    document.querySelectorAll('#libFilterChips .chip').forEach((c) => {
+      c.addEventListener('click', () => {
+        document.querySelectorAll('#libFilterChips .chip').forEach((x) => x.classList.remove('active'));
+        c.classList.add('active');
+        libFilter = c.dataset.filter;
+        renderLibraryList();
+      });
+    });
+
+    function isLibraryDownloaded(lib) {
+      if (!lib || !lib.tracks || !lib.tracks.length || !offlineTracks.length) return false;
+      const offlineIds = new Set(offlineTracks.map((t) => t.id));
+      return lib.tracks.every((t) => offlineIds.has(t.id));
+    }
+
+    function getOfflineGroups() {
+      const groups = new Map();
+      for (const t of offlineTracks) {
+        const name = (t.playlistTitle && t.playlistTitle !== t.title) ? t.playlistTitle : 'Downloaded Songs';
+        if (!groups.has(name)) groups.set(name, []);
+        groups.get(name).push(t);
+      }
+      return Array.from(groups.entries()).map(([name, tracks]) => ({ name, tracks }));
+    }
+
+    function getOfflineGroupTracks(groupName) {
+      const found = getOfflineGroups().find((g) => g.name === groupName);
+      return found ? found.tracks : [];
+    }
+
+    window.openOfflineGroup = (groupName) => {
+      activeAlbum = null;
+      activeOfflineGroup = groupName;
+      switchTab('detail');
+      renderDetailView();
+    };
+
+    function isTrackLiked(id) {
+      const liked = libraries.find((l) => l.id === 'liked_music' || l.isAutoLiked);
+      return Boolean(id && liked && (liked.tracks || []).some((t) => t.id === id));
+    }
+
+    function updateLikeUI(track) {
+      const btn = document.getElementById('fpLikeBtn');
+      const txt = document.getElementById('fpLikeTxt');
+      if (!btn || !txt) return;
+      const liked = track && isTrackLiked(track.id);
+      btn.classList.toggle('liked', Boolean(liked));
+      txt.textContent = liked ? 'Liked' : 'Like';
+    }
+
+    window.toggleLikeCurrent = async (action) => {
+      const t = playQueue[playIndex];
+      if (!t) return;
+      try {
+        const res = await fetch('/api/liked/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ track: t, action }),
+        });
+        const data = await res.json();
+        if (data.libraries) {
+          libraries = data.libraries;
+          renderLibraryList();
+          renderHomeLibraries();
+          if (currentView === 'detail') renderDetailView();
+        }
+        updateLikeUI(t);
+        if (action === 'like') {
+          showToast(data.liked ? 'Added to Liked Music' : 'Removed from Liked Music');
+        } else {
+          showToast('Disliked — skipping');
+          nextTrack();
+        }
+      } catch {}
+    };
+
+    window.toggleBannerExpand = () => {
+      fullPlayer.classList.toggle('banner-expanded');
+      localStorage.setItem('res_banner_hint_seen', '1');
+      document.getElementById('fpBannerHint')?.classList.add('hidden');
+    };
+
+    function updateRepeatUI() {
+      const btn = document.getElementById('fpRepeatBtn');
+      if (!btn) return;
+      btn.classList.toggle('active', repeatMode !== 'off');
+      if (repeatMode === 'one') {
+        btn.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4zm-4-2V9h-1l-2 1v1h1.5v4H13z"/></svg>`;
+      } else {
+        btn.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>`;
+      }
+    }
+
+    function renderLibraryList() {
+      const el = document.getElementById('libraryList');
+      if (libFilter === 'downloads') {
+        if (!offlineTracks.length) {
+          el.innerHTML = '<div class="song-sub" style="padding:20px 16px;">No offline songs yet. Tap "Save offline in app" on any song or library to play without internet.</div>';
+          return;
+        }
+        const groups = getOfflineGroups();
+        el.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 16px 8px;gap:8px;">
+            <span class="song-sub">${groups.length} playlist(s) • ${offlineTracks.length} offline song(s)</span>
+            <div style="display:flex;gap:8px;">
+              <button class="pill-outline" onclick="shufflePlay(offlineTracks, false)">Shuffle</button>
+              <button class="pill-outline" onclick="playQueueAt(offlineTracks, 0, false, false)">Play all</button>
+            </div>
+          </div>
+          ${groups.map((g) => `
+            <div class="lib-row" onclick="openOfflineGroup('${escapeHtml(g.name).replace(/'/g, "\\'")}')">
+              ${renderCollageHtml(g.tracks)}
+              <div class="song-info">
+                <div class="song-title">${escapeHtml(g.name)}</div>
+                <div class="song-sub">Downloaded • ${g.tracks.length} song(s)</div>
+              </div>
+              <button class="pill-outline" onclick="event.stopPropagation(); playQueueAt(getOfflineGroupTracks('${escapeHtml(g.name).replace(/'/g, "\\'")}'), 0, false)">Play</button>
+            </div>
+          `).join('')}
+        `;
+        return;
+      }
+      const filtered = libraries.filter((l) => {
+        if (libFilter === 'synced') return Boolean(l.sourceUrl);
+        if (libFilter === 'local') return !l.sourceUrl;
+        return true;
+      }).sort((a, b) => {
+        const aAuto = (a.id === 'liked_music' || a.isAutoLiked) ? 2 : (a.pinned ? 1 : 0);
+        const bAuto = (b.id === 'liked_music' || b.isAutoLiked) ? 2 : (b.pinned ? 1 : 0);
+        return bAuto - aAuto;
+      });
+      if (!filtered.length) {
+        el.innerHTML = '<div class="song-sub" style="padding:20px 16px;">No libraries here yet. Tap "+ New" to create one or link a YouTube playlist.</div>';
+        return;
+      }
+      el.innerHTML = filtered
+        .map(
+          (l) => {
+            const isLikedAuto = l.id === 'liked_music' || l.isAutoLiked;
+            const downloaded = isLibraryDownloaded(l);
+            const dlBadge = downloaded ? '<span style="display:inline-flex;align-items:center;gap:3px;background:#1db954;color:#000;font-size:0.68rem;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:6px;">✓ Downloaded</span>' : '';
+            const pinBadge = (isLikedAuto || l.pinned) ? '📌 ' : '';
+            const libTracks = l.tracks || [];
+            const artHtml = isLikedAuto
+              ? `<div class="collage single" style="background:linear-gradient(135deg,#6f42c1,#ff2a5f);display:flex;align-items:center;justify-content:center;color:#fff;"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg></div>`
+              : renderCollageHtml(libTracks);
+            return `
+          <div class="lib-row lib-drag-row" data-libid="${escapeHtml(l.id)}" style="user-select:none;transition:transform 0.18s cubic-bezier(0.2,0.8,0.2,1);">
+            ${artHtml}
+            <div class="song-info">
+              <div class="song-title">${pinBadge}${escapeHtml(l.name)}${dlBadge}</div>
+              <div class="song-sub">${isLikedAuto ? 'Auto playlist • Pinned' : 'Playlist'} • ${libTracks.length} tracks${l.sourceUrl ? ' • Live Synced' : ''}</div>
+            </div>
+            <button class="icon-btn" onclick="event.stopPropagation(); openLibraryMenu('${l.id}')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+            </button>
+          </div>
+        `;
+          }
+        )
+        .join('');
+      bindLibraryDragGestures(el);
+    }
+
+    function bindLibraryDragGestures(listEl) {
+      const rows = Array.from(listEl.querySelectorAll('.lib-drag-row'));
+      rows.forEach((row, idx) => {
+        const libId = row.dataset.libid;
+        let startY = 0, curY = 0, holdTimer = null, dragging = false, moved = false, suppressClick = false, rowH = 72;
+        const cleanup = () => {
+          clearTimeout(holdTimer);
+          holdTimer = null;
+          rows.forEach((r) => { r.style.transform = ''; });
+          row.style.background = '';
+          row.style.zIndex = '';
+          row.style.boxShadow = '';
+        };
+        row.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          startY = e.touches[0].clientY;
+          curY = 0; moved = false; dragging = false;
+          rowH = row.offsetHeight || 72;
+          holdTimer = setTimeout(() => {
+            dragging = true;
+            row.style.zIndex = '20';
+            row.style.background = 'rgba(255,255,255,0.12)';
+            row.style.boxShadow = '0 8px 24px rgba(0,0,0,0.6)';
+            row.style.transform = 'scale(1.02)';
+            if (navigator.vibrate) navigator.vibrate(25);
+          }, 340);
+        }, { passive: true });
+        row.addEventListener('touchmove', (e) => {
+          if (e.touches.length !== 1) return;
+          const dy = e.touches[0].clientY - startY;
+          if (Math.abs(dy) > 10) moved = true;
+          if (!dragging && Math.abs(dy) > 14) clearTimeout(holdTimer);
+          if (dragging) {
+            e.preventDefault();
+            curY = dy;
+            row.style.transform = `translateY(${dy}px) scale(1.02)`;
+            const targetIdx = Math.max(0, Math.min(rows.length - 1, idx + Math.round(dy / rowH)));
+            rows.forEach((r, j) => {
+              if (j === idx) return;
+              if (targetIdx > idx && j > idx && j <= targetIdx) r.style.transform = `translateY(-${rowH}px)`;
+              else if (targetIdx < idx && j >= targetIdx && j < idx) r.style.transform = `translateY(${rowH}px)`;
+              else r.style.transform = '';
+            });
+          }
+        }, { passive: false });
+        row.addEventListener('touchend', async () => {
+          clearTimeout(holdTimer);
+          if (dragging) {
+            const targetIdx = Math.max(0, Math.min(rows.length - 1, idx + Math.round(curY / rowH)));
+            cleanup();
+            suppressClick = true;
+            setTimeout(() => { suppressClick = false; }, 400);
+            if (targetIdx !== idx) {
+              const ids = rows.map((r) => r.dataset.libid);
+              const [movedId] = ids.splice(idx, 1);
+              ids.splice(targetIdx, 0, movedId);
+              await fetch('/api/libraries/reorder', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ orderedIds: ids })
+              });
+              await loadLibraries(false);
+            }
+            return;
+          }
+          cleanup();
+        });
+        row.addEventListener('touchcancel', cleanup);
+        row.addEventListener('click', () => { if (!moved && !dragging && !suppressClick) openLibraryDetail(libId); });
+      });
+    }
+
+    window.openLibraryDetail = (id) => {
+      activeAlbum = null;
+      activeOfflineGroup = null;
+      activeLibId = id;
+      switchTab('detail');
+      renderDetailView();
+      const lib = libraries.find((l) => l.id === id);
+      if (lib && lib.sourceUrl) syncActiveLibrary(true);
+    };
+
+    function renderDetailView() {
+      if (activeAlbum) {
+        document.getElementById('detailCollage').outerHTML = renderCollageHtml(activeAlbum.tracks, 'detail-collage').replace('<div class="collage', '<div id="detailCollage" class="collage');
+        document.getElementById('detailTitle').textContent = activeAlbum.title || 'Album';
+        document.getElementById('detailSub').textContent = `${activeAlbum.artist || 'Album'} • ${(activeAlbum.tracks || []).length} songs`;
+        document.getElementById('detailSyncBtn').classList.add('hidden');
+        document.getElementById('detailTracks').innerHTML = renderSongRows(activeAlbum.tracks || [], 'detail');
+        return;
+      }
+      if (activeOfflineGroup) {
+        const tracks = getOfflineGroupTracks(activeOfflineGroup);
+        document.getElementById('detailCollage').outerHTML = renderCollageHtml(tracks, 'detail-collage').replace('<div class="collage', '<div id="detailCollage" class="collage');
+        document.getElementById('detailTitle').textContent = activeOfflineGroup;
+        document.getElementById('detailSub').textContent = `Offline Downloads • ${tracks.length} songs`;
+        document.getElementById('detailSyncBtn').classList.add('hidden');
+        document.getElementById('detailTracks').innerHTML = renderSongRows(tracks, 'detail');
+        return;
+      }
+      const lib = libraries.find((l) => l.id === activeLibId);
+      if (!lib) return switchTab('library');
+      const libTracks = lib.tracks || [];
+      document.getElementById('detailCollage').outerHTML = renderCollageHtml(libTracks, 'detail-collage').replace('<div class="collage', '<div id="detailCollage" class="collage');
+      document.getElementById('detailTitle').textContent = lib.name;
+      const syncTxt = lib.sourceUrl ? ' • Live synced' : '';
+      const dlTxt = isLibraryDownloaded(lib) ? ' • Downloaded' : '';
+      document.getElementById('detailSub').textContent = `Suyash • ${libTracks.length} songs${syncTxt}${dlTxt}`;
+      document.getElementById('detailSyncBtn').classList.toggle('hidden', !lib.sourceUrl);
+      document.getElementById('detailTracks').innerHTML = renderSongRows(libTracks, 'detail');
+    }
+
+    async function syncActiveLibrary(silent = false) {
+      if (!activeLibId) return;
+      if (!(await checkOnline())) {
+        if (!silent) showToast('You\'re offline — cannot sync playlist');
+        return;
+      }
+      const btn = document.getElementById('detailSyncBtn');
+      btn.textContent = 'Syncing...';
+      try {
+        const res = await fetch(`/api/libraries/${activeLibId}/sync`, { method: 'POST' });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Sync failed');
+        const idx = libraries.findIndex((l) => l.id === activeLibId);
+        if (idx >= 0) libraries[idx] = data.library;
+        renderDetailView();
+        renderLibraryList();
+        if (!silent || data.addedCount > 0) {
+          showToast(data.addedCount > 0 ? `Synced: ${data.addedCount} new song(s) at top` : 'Playlist up to date');
+        }
+        if (data.autoDownloadJobId) {
+          trackBackgroundOfflineJob(data.autoDownloadJobId, data.library?.name || 'playlist');
+        }
+      } catch (err) {
+        if (!silent) showToast(err.message);
+      } finally {
+        btn.textContent = 'Sync';
+      }
+    }
+
+    window.syncAllLibraries = async () => {
+      if (!(await checkOnline())) return showToast('You\'re offline — cannot sync playlists');
+      const synced = libraries.filter((l) => l.sourceUrl);
+      if (!synced.length) return showToast('No linked YouTube playlists to sync');
+      showToast('Syncing linked playlists...');
+      for (const l of synced) {
+        await fetch(`/api/libraries/${l.id}/sync`, { method: 'POST' }).catch(() => {});
+      }
+      await loadLibraries(false);
+      showToast('All playlists synced!');
+    };
+
+    window.playActiveLibrary = () => {
+      const tracks = getTrackListBySource('detail');
+      if (tracks.length) playQueueAt(tracks, 0, !activeOfflineGroup, false);
+    };
+    window.shufflePlayActiveLibrary = () => {
+      const tracks = getTrackListBySource('detail');
+      if (tracks.length) shufflePlay(tracks, !activeOfflineGroup);
+    };
+    window.downloadActiveLibrary = () => {
+      const tracks = getTrackListBySource('detail');
+      if (!tracks.length) return showToast('Empty');
+      const title = activeAlbum ? activeAlbum.title : (activeOfflineGroup || libraries.find((l) => l.id === activeLibId)?.name || 'Playlist');
+      startJob({ playlistTitle: title, tracks });
+    };
+    window.renameActiveLibrary = async () => {
+      const lib = libraries.find((l) => l.id === activeLibId);
+      if (!lib) return;
+      const next = prompt('Rename library:', lib.name);
+      if (!next || !next.trim()) return;
+      await fetch(`/api/libraries/${lib.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: next.trim() }),
+      });
+      await loadLibraries(false);
+    };
+    window.removeTrackFromActive = async (trackId) => {
+      if (!activeLibId) return;
+      await fetch(`/api/libraries/${activeLibId}/tracks/${encodeURIComponent(trackId)}`, { method: 'DELETE' });
+      await loadLibraries(false);
+    };
+    window.togglePinLibrary = async (id, pinned) => {
+      await fetch(`/api/libraries/${id}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pinned })
+      });
+      showToast(pinned ? 'Pinned to top' : 'Unpinned');
+      await loadLibraries(false);
+    };
+
+    window.openLibraryMenu = (id) => {
+      const lib = libraries.find((l) => l.id === id);
+      if (!lib) return;
+      const isLikedAuto = lib.id === 'liked_music' || lib.isAutoLiked;
+      openModal(`
+        <div style="font-weight:700;margin-bottom:8px;">${escapeHtml(lib.name)}</div>
+        <button class="sheet-item" onclick="closeModal(); activeLibId='${id}'; playActiveLibrary()">Play all</button>
+        ${!isLikedAuto ? `<button class="sheet-item" onclick="closeModal(); togglePinLibrary('${id}', ${!lib.pinned})">${lib.pinned ? 'Unpin from top' : 'Pin to top'}</button>` : ''}
+        ${lib.sourceUrl ? `<button class="sheet-item" onclick="closeModal(); activeLibId='${id}'; syncActiveLibrary(false)">Sync with YouTube now</button>` : ''}
+        <button class="sheet-item" onclick="closeModal(); activeLibId='${id}'; downloadActiveLibrary()">Download library (${appSettings.batchFormat.toUpperCase()})</button>
+        ${!isLikedAuto ? `<button class="sheet-item" onclick="closeModal(); activeLibId='${id}'; renameActiveLibrary()">Rename</button>` : ''}
+        ${!isLikedAuto ? `<button class="sheet-item" style="color:#ff6b81;" onclick="closeModal(); deleteLibById('${id}')">Delete library</button>` : ''}
+      `);
+    };
+    window.deleteLibById = async (id) => {
+      if (!confirm('Delete this library?')) return;
+      await fetch(`/api/libraries/${id}`, { method: 'DELETE' });
+      if (activeLibId === id) { activeLibId = null; switchTab('library'); }
+      await loadLibraries(false);
+    };
+
+    window.openNewLibrarySheet = () => {
+      openModal(`
+        <div style="font-weight:700;margin-bottom:12px;">Create or Sync Playlist</div>
+        <div style="margin-bottom:12px;">
+          <div class="song-sub" style="margin-bottom:6px;">Link YouTube Playlist URL (live-synced, no download)</div>
+          <div style="display:flex;gap:8px;">
+            <input id="newSyncUrlInput" type="url" placeholder="https://music.youtube.com/playlist?list=..." style="flex:1;background:#2a2a2a;border:1px solid rgba(255,255,255,0.15);color:#fff;border-radius:8px;padding:10px;" />
+            <button class="pill-outline" style="background:#ff0033;border:none;" onclick="createSyncedFromModal()">Sync</button>
+          </div>
+        </div>
+        <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:12px;">
+          <div class="song-sub" style="margin-bottom:6px;">Or Create Empty Custom Library</div>
+          <div style="display:flex;gap:8px;">
+            <input id="newEmptyLibInput" type="text" placeholder="Library name" style="flex:1;background:#2a2a2a;border:1px solid rgba(255,255,255,0.15);color:#fff;border-radius:8px;padding:10px;" />
+            <button class="pill-outline" style="background:#fff;color:#030303;border:none;" onclick="createEmptyFromModal()">Create</button>
+          </div>
+        </div>
+      `);
+    };
+    window.openLinkPlaylistModal = () => openNewLibrarySheet();
+
+    window.createSyncedFromModal = async () => {
+      const url = document.getElementById('newSyncUrlInput').value.trim();
+      if (!url) return;
+      closeModal();
+      showToast('Linking & syncing playlist...');
+      const res = await fetch('/api/libraries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sourceUrl: url }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.error || 'Failed to sync');
+      activeLibId = data.id;
+      await loadLibraries(false);
+      openLibraryDetail(data.id);
+      showToast(`Saved "${data.name}" (${data.tracks.length} songs)`);
+    };
+
+    window.createEmptyFromModal = async () => {
+      const name = document.getElementById('newEmptyLibInput').value.trim();
+      if (!name) return;
+      closeModal();
+      const res = await fetch('/api/libraries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name }),
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.error || 'Failed');
+      activeLibId = data.id;
+      await loadLibraries(false);
+      openLibraryDetail(data.id);
+    };
+
+    let pendingAddTracks = [];
+    const TWO_HOURS_MS = 2 * 60 * 60 * 1000;
+    function getLastSavedLib() {
+      try { return JSON.parse(localStorage.getItem('res_last_save_lib') || 'null'); } catch { return null; }
+    }
+    function setLastSavedLib(id, name) {
+      try { localStorage.setItem('res_last_save_lib', JSON.stringify({ id, name, at: Date.now() })); } catch {}
+    }
+
+    async function addTracksToLibraryById(id, name, tracks, showChangeToast = false) {
+      const res = await fetch(`/api/libraries/${id}/tracks`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tracks }),
+      });
+      const data = await res.json();
+      const libName = data.library?.name || name || 'Playlist';
+      setLastSavedLib(id, libName);
+      if (showChangeToast) {
+        showActionToast(`Song added to ${libName}`, 'Change', () => openAddToLibraryModal(tracks, true));
+      } else {
+        showToast(`Added ${data.addedCount || 0} song(s) to "${libName}"`);
+      }
+      await loadLibraries(false);
+      if (data.autoDownloadJobId) {
+        trackBackgroundOfflineJob(data.autoDownloadJobId, libName);
+      }
+    }
+
+    window.openAddToLibraryModal = async (tracks, forcePicker = false) => {
+      await loadLibraries(false);
+      pendingAddTracks = tracks || [];
+      const last = getLastSavedLib();
+      const lastLib = last ? libraries.find((l) => l.id === last.id) : null;
+      if (!forcePicker && lastLib && (Date.now() - (last.at || 0)) < TWO_HOURS_MS) {
+        await addTracksToLibraryById(lastLib.id, lastLib.name, pendingAddTracks, true);
+        return;
+      }
+
+      const firstTrack = pendingAddTracks[0];
+      const songPreview = firstTrack ? `
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:rgba(255,255,255,0.06);border-radius:10px;margin-bottom:12px;">
+          <img src="${escapeHtml(upgradeThumb(firstTrack.thumbnail || ''))}" style="width:42px;height:42px;border-radius:6px;object-fit:cover;background:#222;" alt="" />
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:700;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(firstTrack.title || 'Selected song')}</div>
+            <div class="song-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(firstTrack.uploader || '')}${pendingAddTracks.length > 1 ? ` • ${pendingAddTracks.length} songs` : ''}</div>
+          </div>
+        </div>` : '';
+
+      const ordered = [...libraries].sort((a, b) => (a.id === lastLib?.id ? -1 : b.id === lastLib?.id ? 1 : 0));
+      const listHtml = ordered.length ? `
+        <div class="save-lib-list">
+          ${ordered.map((l) => {
+            const isPrefilled = lastLib && l.id === lastLib.id;
+            return `
+              <button class="save-lib-opt ${isPrefilled ? 'prefilled' : ''}" onclick="confirmAddToLib('${escapeHtml(l.id)}')">
+                ${renderCollageHtml(l.tracks || [])}
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:700;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(l.name)}</div>
+                  <div class="song-sub">${(l.tracks || []).length} songs</div>
+                </div>
+                ${isPrefilled ? '<span class="save-lib-badge">Last used</span>' : '<span style="color:#aaa;font-size:1.1rem;">+</span>'}
+              </button>`;
+          }).join('')}
+        </div>
+      ` : '<div class="song-sub" style="margin:10px 0 14px;">No playlists yet. Create your first one below!</div>';
+
+      openModal(`
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div style="font-weight:800;font-size:1.1rem;">Save to Playlist</div>
+          <button class="icon-btn" onclick="closeModal()" style="font-size:1.1rem;">✕</button>
+        </div>
+        ${songPreview}
+        ${lastLib ? `<button class="pill-outline" style="width:100%;padding:11px;background:#fff;color:#050505;border:none;font-weight:800;margin-bottom:8px;" onclick="confirmAddToLib('${escapeHtml(lastLib.id)}')">Save to ${escapeHtml(lastLib.name)}</button>` : ''}
+        ${listHtml}
+        <div style="display:flex;gap:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.08);">
+          <input id="addNewNameInput" type="text" placeholder="Create new playlist..." style="flex:1;background:#2a2a2a;border:1px solid rgba(255,255,255,0.15);color:#fff;border-radius:10px;padding:11px 12px;" />
+          <button class="pill-outline" style="background:#ff2a5f;color:#fff;border:none;padding:0 16px;font-weight:700;" onclick="confirmAddNew()">Create</button>
+        </div>
+      `);
+    };
+    window.confirmAddToLib = async (id) => {
+      const lib = libraries.find((l) => l.id === id);
+      closeModal();
+      await addTracksToLibraryById(id, lib?.name || 'Playlist', pendingAddTracks, false);
+    };
+    window.confirmAddNew = async () => {
+      const name = document.getElementById('addNewNameInput').value.trim();
+      if (!name) return;
+      closeModal();
+      const res = await fetch('/api/libraries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, tracks: pendingAddTracks }),
+      });
+      const created = await res.json().catch(() => null);
+      if (created?.id) setLastSavedLib(created.id, created.name || name);
+      showToast(`Created "${name}" & saved song`);
+      await loadLibraries(false);
+    };
+
+    // --- PLAYER ENGINE (NATIVE FOREGROUND SERVICE ON ANDROID, <AUDIO> ON PC) ---
+    miniPlayer.addEventListener('click', () => {
+      fullPlayer.classList.remove('collapsed');
+      if (!localStorage.getItem('res_banner_hint_seen')) {
+        const hint = document.getElementById('fpBannerHint');
+        hint?.classList.remove('hidden');
+        setTimeout(() => {
+          hint?.classList.add('hidden');
+          localStorage.setItem('res_banner_hint_seen', '1');
+        }, 4200);
+      }
+    });
+    document.getElementById('collapsePlayerBtn').addEventListener('click', () => fullPlayer.classList.add('collapsed'));
+    document.getElementById('fpTabSong').addEventListener('click', () => {
+      document.getElementById('fpTabSong').classList.add('active');
+      document.getElementById('fpTabQueue').classList.remove('active');
+      document.getElementById('fpSongView').classList.remove('hidden');
+      document.getElementById('fpQueueView').classList.add('hidden');
+    });
+    document.getElementById('fpTabQueue').addEventListener('click', () => {
+      document.getElementById('fpTabQueue').classList.add('active');
+      document.getElementById('fpTabSong').classList.remove('active');
+      document.getElementById('fpQueueView').classList.remove('hidden');
+      document.getElementById('fpSongView').classList.add('hidden');
+    });
+
+    function setPlayIcons(playing) {
+      const svg = playing ? PAUSE_SVG : PLAY_SVG;
+      document.getElementById('miniPlayIcon').innerHTML = svg;
+      document.getElementById('fpPlayIcon').innerHTML = svg;
+    }
+
+    function updateNowPlayingUI(track, playing, loading, pos, dur) {
+      if (track) {
+        const hdThumb = upgradeThumb(track.thumbnail || '');
+        const mt = document.getElementById('miniThumb');
+        const fa = document.getElementById('fpArt');
+        mt.dataset.fb = '0';
+        mt.onerror = () => imgFallback(mt, track.id || '');
+        mt.src = hdThumb;
+        fa.dataset.fb = '0';
+        fa.onerror = () => imgFallback(fa, track.id || '');
+        fa.src = hdThumb;
+        document.getElementById('miniTitle').textContent = (track.title || '').replace(/\uFFFD+/g, '•');
+        document.getElementById('fpTitle').textContent = (track.title || '').replace(/\uFFFD+/g, '•');
+        document.getElementById('miniSub').textContent = loading ? 'Loading...' : ((track.uploader || 'YouTube Music').replace(/\uFFFD+/g, '•'));
+        document.getElementById('fpArtist').textContent = (track.uploader || 'YouTube Music').replace(/\uFFFD+/g, '•');
+        updateLikeUI(track);
+      }
+      setPlayIcons(playing);
+      if (!isSeeking && dur > 0) {
+        document.getElementById('fpSeek').max = Math.floor(dur);
+        document.getElementById('fpSeek').value = Math.floor(pos);
+        document.getElementById('fpCurrentTime').textContent = formatTime(pos);
+        document.getElementById('fpDuration').textContent = formatTime(dur);
+        document.getElementById('miniProgressLine').style.width = `${(pos / dur) * 100}%`;
+      }
+      function renderQueueList(force = false) {
+        if (isQueueInteracting && !force) return;
+        const key = `${playIndex}|${playQueue.map((t) => t.id).join(',')}`;
+        if (!force && key === lastQueueRenderKey) return;
+        lastQueueRenderKey = key;
+        const listEl = document.getElementById('fpQueueList');
+        listEl.innerHTML = playQueue
+          .map(
+            (t, i) => `
+          <div class="song-row queue-row ${i === playIndex ? 'playing' : ''}" data-qidx="${i}" style="position:relative;user-select:none;transition:transform 0.12s ease;">
+            <img class="song-thumb" src="${escapeHtml(upgradeThumb(t.thumbnail))}" alt="" onerror="imgFallback(this,'${escapeHtml(t.id || '')}')" />
+            <div class="song-info">
+              <div class="song-title">${escapeHtml(t.title)}</div>
+              <div class="song-sub">${escapeHtml(t.uploader)}</div>
+            </div>
+            <span class="song-sub queue-status">${i === playIndex ? 'Playing' : '⋮⋮'}</span>
+          </div>
+        `
+          )
+          .join('');
+        bindQueueGestures(listEl);
+      }
+
+      function bindQueueGestures(listEl) {
+        const allRows = Array.from(listEl.querySelectorAll('.queue-row'));
+        allRows.forEach((row) => {
+          let startX = 0, startY = 0, curX = 0, curY = 0;
+          let mode = null; // 'swipe' | 'drag'
+          let holdTimer = null;
+          let moved = false;
+          let rowH = 64;
+          const idx = Number(row.dataset.qidx);
+
+          const cleanup = () => {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+            allRows.forEach((r) => {
+              r.style.transform = '';
+              r.style.transition = 'transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1)';
+            });
+            row.style.background = '';
+            row.style.zIndex = '';
+            row.style.boxShadow = '';
+            row.style.opacity = '';
+            isQueueInteracting = false;
+          };
+
+          row.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            const t = e.touches[0];
+            startX = t.clientX;
+            startY = t.clientY;
+            curX = 0;
+            curY = 0;
+            moved = false;
+            mode = null;
+            rowH = row.offsetHeight || 64;
+            holdTimer = setTimeout(() => {
+              mode = 'drag';
+              isQueueInteracting = true;
+              allRows.forEach((r) => {
+                if (r !== row) r.style.transition = 'transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1)';
+              });
+              row.style.transition = 'box-shadow 0.15s ease';
+              row.style.zIndex = '20';
+              row.style.background = 'rgba(255,255,255,0.16)';
+              row.style.boxShadow = '0 10px 28px rgba(0,0,0,0.65)';
+              row.style.transform = 'scale(1.02)';
+              if (navigator.vibrate) navigator.vibrate(25);
+            }, 340);
+          }, { passive: true });
+
+          row.addEventListener('touchmove', (e) => {
+            if (e.touches.length !== 1) return;
+            const t = e.touches[0];
+            const dx = t.clientX - startX;
+            const dy = t.clientY - startY;
+            if (Math.abs(dx) > 10 || Math.abs(dy) > 10) moved = true;
+
+            if (!mode && Math.abs(dx) > 18 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+              clearTimeout(holdTimer);
+              mode = 'swipe';
+              isQueueInteracting = true;
+              row.style.transition = 'none';
+            } else if (!mode && Math.abs(dy) > 14) {
+              clearTimeout(holdTimer);
+            }
+
+            if (mode === 'swipe') {
+              e.preventDefault();
+              curX = dx;
+              row.style.transform = `translateX(${dx}px)`;
+              row.style.background = dx < -45 ? 'rgba(255,60,80,0.28)' : dx > 45 ? 'rgba(29,185,84,0.28)' : '';
+            } else if (mode === 'drag') {
+              e.preventDefault();
+              curY = dy;
+              row.style.transform = `translateY(${dy}px) scale(1.02)`;
+              const targetIdx = Math.max(0, Math.min(allRows.length - 1, idx + Math.round(dy / rowH)));
+              allRows.forEach((r, j) => {
+                if (j === idx) return;
+                if (targetIdx > idx && j > idx && j <= targetIdx) {
+                  r.style.transform = `translateY(-${rowH}px)`;
+                } else if (targetIdx < idx && j >= targetIdx && j < idx) {
+                  r.style.transform = `translateY(${rowH}px)`;
+                } else {
+                  r.style.transform = '';
+                }
+              });
+            }
+          }, { passive: false });
+
+          row.addEventListener('touchend', async () => {
+            clearTimeout(holdTimer);
+            if (mode === 'swipe') {
+              const dx = curX;
+              cleanup();
+              if (dx < -70) {
+                await removeFromQueue(idx);
+              } else if (dx > 70 && playQueue[idx]) {
+                openAddToLibraryModal([playQueue[idx]]);
+              }
+              return;
+            }
+            if (mode === 'drag') {
+              const targetIdx = Math.max(0, Math.min(playQueue.length - 1, idx + Math.round(curY / rowH)));
+              cleanup();
+              if (targetIdx !== idx) {
+                await reorderQueue(idx, targetIdx);
+              }
+              return;
+            }
+            cleanup();
+            if (!moved) {
+              playQueueAt(playQueue, idx, radioMode, shuffleOn);
+            }
+          });
+
+          row.addEventListener('touchcancel', cleanup);
+        });
+      }
+
+      async function reorderQueue(fromIndex, toIndex) {
+        if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0) return;
+        const item = playQueue.splice(fromIndex, 1)[0];
+        playQueue.splice(toIndex, 0, item);
+        if (playIndex === fromIndex) playIndex = toIndex;
+        else if (fromIndex < playIndex && toIndex >= playIndex) playIndex--;
+        else if (fromIndex > playIndex && toIndex <= playIndex) playIndex++;
+        renderQueueList(true);
+        if (isNativePlayer) {
+          await fetch('/api/player/reorder', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fromIndex, toIndex }),
+          });
+        }
+      }
+
+      async function removeFromQueue(index) {
+        if (index < 0 || index >= playQueue.length) return;
+        playQueue.splice(index, 1);
+        if (index < playIndex) playIndex--;
+        else if (index === playIndex && playIndex >= playQueue.length) playIndex = playQueue.length - 1;
+        renderQueueList(true);
+        showToast('Removed from queue');
+        if (isNativePlayer) {
+          await fetch('/api/player/remove', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ index }),
+          });
+        }
+      }
+
+      renderQueueList();
+    }
+
+    async function ensureWebRadioTracks() {
+      if (!radioMode || radioFetching || playQueue.length - 1 - playIndex > 3) return;
+      const seed = playQueue[playIndex] || playQueue[playQueue.length - 1];
+      if (!seed || !seed.id) return;
+      radioFetching = true;
+      try {
+        const exclude = playQueue.map((t) => t.id).filter(Boolean).join(',');
+        const res = await fetch(`/api/radio?videoId=${encodeURIComponent(seed.id)}&exclude=${encodeURIComponent(exclude)}`);
+        const data = await res.json();
+        const recs = data.tracks || [];
+        const existing = new Set(playQueue.map((t) => t.id));
+        for (const t of recs) {
+          if (t.id && !existing.has(t.id)) {
+            existing.add(t.id);
+            playQueue.push(t);
+          }
+        }
+        renderFullPlayerQueue();
+      } catch {} finally {
+        radioFetching = false;
+      }
+    }
+
+    function shuffleCopy(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    window.shufflePlay = (list, radio = false) => {
+      if (!list || !list.length) return;
+      shuffleOn = true;
+      document.getElementById('fpShuffleBtn').classList.add('active');
+      playQueueAt(shuffleCopy(list), 0, radio, true);
+    };
+
+    async function playQueueAt(queue, index, radio = radioMode, shuffle = shuffleOn) {
+      if (!queue || !queue.length || index < 0 || index >= queue.length) return;
+      const track = queue[index];
+      const isSavedOffline = offlineTracks.some((x) => x.id === track.id);
+      if (!isSavedOffline && !(await checkOnline())) {
+        showToast('You\'re offline — play songs from Library → Downloads');
+        return;
+      }
+      playQueue = queue.slice();
+      playIndex = index;
+      radioMode = Boolean(radio);
+      shuffleOn = Boolean(shuffle);
+      document.getElementById('fpShuffleBtn').classList.toggle('active', shuffleOn);
+      updateNowPlayingUI(track, false, true, 0, 0);
+
+      if (isNativePlayer) {
+        await fetch('/api/player/play', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ queue: playQueue, index: playIndex, radio: radioMode, shuffle: shuffleOn }),
+        });
+      } else {
+        audioEl.src = `/api/stream?url=${encodeURIComponent(track.url)}`;
+        audioEl.play().catch((err) => showToast('Playback error: ' + err.message));
+        if (radioMode) ensureWebRadioTracks();
+      }
+    }
+
+    async function togglePlay() {
+      if (isNativePlayer) {
+        await fetch('/api/player/toggle', { method: 'POST' });
+      } else if (audioEl.src) {
+        if (audioEl.paused) audioEl.play();
+        else audioEl.pause();
+      }
+    }
+    async function nextTrack() {
+      if (isNativePlayer) {
+        await fetch('/api/player/next', { method: 'POST' });
+      } else if (playIndex + 1 < playQueue.length) {
+        playQueueAt(playQueue, playIndex + 1, radioMode);
+      } else if (radioMode) {
+        await ensureWebRadioTracks();
+        if (playIndex + 1 < playQueue.length) playQueueAt(playQueue, playIndex + 1, true);
+      } else if (repeatMode === 'all' && playQueue.length) {
+        playQueueAt(playQueue, 0, radioMode);
+      }
+    }
+    async function prevTrack() {
+      if (isNativePlayer) {
+        await fetch('/api/player/prev', { method: 'POST' });
+      } else if (playIndex > 0) {
+        playQueueAt(playQueue, playIndex - 1);
+      }
+    }
+
+    document.getElementById('miniPlayBtn').addEventListener('click', togglePlay);
+    document.getElementById('fpPlayBtn').addEventListener('click', togglePlay);
+    document.getElementById('fpNextBtn').addEventListener('click', nextTrack);
+    document.getElementById('fpPrevBtn').addEventListener('click', prevTrack);
+
+    document.getElementById('fpShuffleBtn').addEventListener('click', async () => {
+      shuffleOn = !shuffleOn;
+      document.getElementById('fpShuffleBtn').classList.toggle('active', shuffleOn);
+      if (isNativePlayer) {
+        await fetch('/api/player/shuffle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: shuffleOn }) });
+      }
+    });
+    document.getElementById('fpRepeatBtn').addEventListener('click', async () => {
+      repeatMode = repeatMode === 'off' ? 'all' : repeatMode === 'all' ? 'one' : 'off';
+      updateRepeatUI();
+      showToast(`Repeat: ${repeatMode === 'one' ? 'One song' : repeatMode === 'all' ? 'All' : 'Off'}`);
+      if (isNativePlayer) {
+        await fetch('/api/player/repeat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ mode: repeatMode }) });
+      }
+    });
+
+    const fpSeek = document.getElementById('fpSeek');
+    fpSeek.addEventListener('input', () => {
+      isSeeking = true;
+      document.getElementById('fpCurrentTime').textContent = formatTime(Number(fpSeek.value));
+    });
+    fpSeek.addEventListener('change', async () => {
+      const pos = Number(fpSeek.value);
+      if (isNativePlayer) {
+        await fetch('/api/player/seek', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ position: pos }) });
+      } else {
+        audioEl.currentTime = pos;
+      }
+      isSeeking = false;
+    });
+
+    audioEl.addEventListener('playing', () => updateNowPlayingUI(playQueue[playIndex], true, false, audioEl.currentTime, audioEl.duration));
+    audioEl.addEventListener('pause', () => updateNowPlayingUI(playQueue[playIndex], false, false, audioEl.currentTime, audioEl.duration));
+    audioEl.addEventListener('timeupdate', () => updateNowPlayingUI(playQueue[playIndex], !audioEl.paused, false, audioEl.currentTime, audioEl.duration));
+    audioEl.addEventListener('ended', nextTrack);
+
+    window.saveCurrentToLibrary = () => playQueue[playIndex] && openAddToLibraryModal([playQueue[playIndex]]);
+    window.saveCurrentOffline = () => {
+      const t = playQueue[playIndex];
+      if (t) saveOfflineJob({ playlistTitle: t.title, tracks: [t] });
+    };
+    window.downloadCurrentTrack = () => {
+      const t = playQueue[playIndex];
+      if (t) startJob({ playlistTitle: t.title, tracks: [t], forceFormat: 'unzipped' });
+    };
+    document.getElementById('miniDownloadBtn').addEventListener('click', window.downloadCurrentTrack);
+
+    window.saveActiveLibraryOffline = () => {
+      if (activeAlbum) {
+        if (!activeAlbum.tracks || !activeAlbum.tracks.length) return showToast('Album is empty');
+        const offlineIds = new Set(offlineTracks.map((t) => t.id));
+        const missing = activeAlbum.tracks.filter((t) => !offlineIds.has(t.id));
+        if (!missing.length) return showToast('All songs in this album are already saved offline!');
+        return saveOfflineJob({ playlistTitle: activeAlbum.title, tracks: missing });
+      }
+      const lib = libraries.find((l) => l.id === activeLibId);
+      if (!lib || !lib.tracks.length) return showToast('Library is empty');
+      const offlineIds = new Set(offlineTracks.map((t) => t.id));
+      const missing = lib.tracks.filter((t) => !offlineIds.has(t.id));
+      if (!missing.length) return showToast('All songs in this playlist are already saved offline!');
+      saveOfflineJob({ playlistId: lib.id, playlistTitle: lib.name, tracks: missing });
+    };
+
+    window.removeOfflineTrack = async (id) => {
+      await fetch(`/api/offline/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      await loadOfflineTracks();
+      showToast('Removed offline copy');
+    };
+
+    async function loadOfflineTracks() {
+      try {
+        const res = await fetch('/api/offline');
+        const data = await res.json();
+        offlineTracks = data.tracks || [];
+        renderLibraryList();
+        if (homeTracks.length) {
+          document.getElementById('homeSongList').innerHTML = renderSongRows(homeTracks, 'home');
+        }
+        if (searchResults.length && currentView === 'search') {
+          const listEl = document.getElementById('searchResultsList');
+          if (listEl) listEl.querySelectorAll('.song-row').length && runSearch();
+        }
+        if (currentView === 'detail') renderDetailView();
+      } catch {}
+    }
+
+    async function loadSettings() {
+      try {
+        const res = await fetch('/api/settings');
+        appSettings = { ...appSettings, ...(await res.json()) };
+      } catch {}
+    }
+
+    window.openSettingsSheet = () => {
+      const u = authState?.user;
+      const ent = authState?.entitlements;
+      const expStr = ent?.planExpiresAt ? ` • Exp: ${new Date(ent.planExpiresAt).toLocaleDateString()}` : '';
+      const renewStr = (ent?.plan && ent.plan !== 'free') ? (ent.autoRenew ? ' • Auto-Renew ON' : ' • Auto-Renew OFF') : '';
+      const planText = ent?.unlockAll ? 'All Features Unlocked' : `${(ent?.plan || 'free').toUpperCase()}${expStr}${renewStr}`;
+      const userHeader = u ? `
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 12px;background:rgba(255,255,255,0.06);border-radius:12px;margin-bottom:14px;">
+          <div class="avatar-s" style="width:38px;height:38px;font-size:1rem;">${escapeHtml((u.fullName || u.email || 'R').trim().charAt(0).toUpperCase())}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:700;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(u.fullName || 'User')}</div>
+            <div class="song-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(u.email || '')}</div>
+            <div style="font-size:0.72rem;color:#1db954;font-weight:700;margin-top:2px;">${escapeHtml(planText)}</div>
+          </div>
+          <button class="pill-outline" style="border-color:rgba(255,107,129,0.5);color:#ff6b81;" onclick="closeModal(); doLogout()">Sign Out</button>
+        </div>
+      ` : '';
+      openModal(`
+        <div style="font-weight:700;font-size:1.05rem;margin-bottom:12px;">Resonance Settings</div>
+        ${userHeader}
+        <div style="margin-bottom:12px;">
+          <div class="song-sub" style="margin-bottom:6px;">Playback Quality (Streaming)</div>
+          <select id="setPlaybackQual" style="width:100%;background:#2a2a2a;color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:10px;">
+            <option value="highest" ${(isProActive() && appSettings.playbackQuality === 'highest') ? 'selected' : ''}>Highest (320 kbps • ${isProActive() ? 'Pro' : '🔒 Pro'})</option>
+            <option value="192" ${(!isProActive() && appSettings.playbackQuality === 'highest') || appSettings.playbackQuality === '192' ? 'selected' : ''}>Balanced (192 kbps • Free)</option>
+            <option value="128" ${appSettings.playbackQuality === '128' ? 'selected' : ''}>Data Saver (128 kbps)</option>
+          </select>
+        </div>
+        <div style="margin-bottom:12px;">
+          <div class="song-sub" style="margin-bottom:6px;">Download MP3 Quality</div>
+          <select id="setDownloadQual" style="width:100%;background:#2a2a2a;color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:10px;">
+            <option value="320" ${(isProActive() && appSettings.downloadQuality === '320') ? 'selected' : ''}>320 kbps (Highest • ${isProActive() ? 'Pro' : '🔒 Pro'})</option>
+            <option value="256" ${(isProActive() && appSettings.downloadQuality === '256') ? 'selected' : ''}>256 kbps (High • ${isProActive() ? 'Pro' : '🔒 Pro'})</option>
+            <option value="192" ${(!isProActive() && Number(appSettings.downloadQuality) > 192) || appSettings.downloadQuality === '192' ? 'selected' : ''}>192 kbps (Balanced • Free)</option>
+            <option value="128" ${appSettings.downloadQuality === '128' ? 'selected' : ''}>128 kbps (Compact)</option>
+          </select>
+        </div>
+        <div style="margin-bottom:14px;">
+          <div class="song-sub" style="margin-bottom:6px;">Batch Download Format</div>
+          <select id="setBatchFmt" style="width:100%;background:#2a2a2a;color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:10px;">
+            <option value="zip" ${appSettings.batchFormat === 'zip' ? 'selected' : ''}>ZIP Archive</option>
+            <option value="unzipped" ${appSettings.batchFormat === 'unzipped' ? 'selected' : ''}>Unzipped Individual MP3s</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;">
+          <div style="display:flex;gap:6px;">
+            <button class="pill-outline" onclick="closeModal(); startOnboarding(true)">App Tour</button>
+            <button class="pill-outline" onclick="closeModal(); checkAppUpdates(true)">Check Updates</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="pill-outline" onclick="closeModal()">Cancel</button>
+            <button class="pill-outline" style="background:#fff;color:#030303;border:none;" onclick="saveSettingsFromModal()">Save</button>
+          </div>
+        </div>
+      `);
+    };
+
+    window.saveSettingsFromModal = async () => {
+      let pq = document.getElementById('setPlaybackQual').value;
+      let dq = document.getElementById('setDownloadQual').value;
+      if (!isProActive() && (pq === 'highest' || Number(dq) > 192)) {
+        pq = pq === 'highest' ? '192' : pq;
+        dq = Number(dq) > 192 ? '192' : dq;
+        closeModal();
+        showProRequiredModal('Highest (320kbps) Quality');
+        return;
+      }
+      const next = {
+        playbackQuality: pq,
+        downloadQuality: dq,
+        batchFormat: document.getElementById('setBatchFmt').value,
+      };
+      closeModal();
+      const res = await fetch('/api/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(next),
+      });
+      if (res.ok) {
+        appSettings = await res.json();
+        showToast('Settings saved');
+      }
+    };
+
+    // --- DOWNLOAD JOB RUNNER ---
+    let activeJobId = null;
+    let activePoll = null;
+    document.getElementById('cancelBtn').addEventListener('click', async () => {
+      if (activeJobId) await fetch(`/api/jobs/${activeJobId}/cancel`, { method: 'POST' });
+    });
+
+    function trackBackgroundOfflineJob(jobId, label) {
+      showToast(`Auto-downloading new song(s) for "${label}"...`);
+      const timer = setInterval(async () => {
+        try {
+          const r = await fetch(`/api/jobs/${jobId}`);
+          if (!r.ok) return clearInterval(timer);
+          const st = await r.json();
+          if (st.status === 'done' || st.status === 'error' || st.status === 'cancelled') {
+            clearInterval(timer);
+            await loadOfflineTracks();
+            if (st.status === 'done') showToast(`Auto-saved ${st.completedCount} new song(s) offline!`);
+          }
+        } catch {
+          clearInterval(timer);
+        }
+      }, 1000);
+    }
+
+    function isProActive() {
+      return Boolean(authState?.entitlements?.hasPro !== false);
+    }
+
+    function showProRequiredModal(featureName) {
+      openModal(`
+        <div style="font-weight:800;font-size:1.1rem;margin-bottom:8px;">Resonance Pro Required</div>
+        <div class="song-sub" style="line-height:1.5;margin-bottom:14px;">
+          <b>${escapeHtml(featureName)}</b> is a <b>Resonance Pro</b> feature.<br><br>
+          • <b>Free:</b> Unlimited Playlists &amp; Balanced (192 kbps) Streaming<br>
+          • <b>Pro:</b> Highest (320 kbps) Quality, Offline Downloads, MP3 Export &amp; Background Playback
+        </div>
+        <div style="display:flex;justify-content:flex-end;">
+          <button class="pill-outline" style="background:#fff;color:#050505;border:none;" onclick="closeModal()">OK</button>
+        </div>
+      `);
+    }
+
+    async function saveOfflineJob(payload) {
+      if (!isProActive()) return showProRequiredModal('Offline Downloads');
+      await runJobRequest('/api/offline', { ...payload, quality: appSettings.downloadQuality }, true);
+    }
+
+    async function startJob(payload) {
+      if (!isProActive()) return showProRequiredModal('MP3 Downloads');
+      const format = payload.forceFormat || appSettings.batchFormat;
+      await runJobRequest('/api/jobs', { ...payload, format, quality: appSettings.downloadQuality }, false);
+    }
+
+    async function runJobRequest(endpoint, bodyPayload, isOffline) {
+      if (activePoll) clearInterval(activePoll);
+      const card = document.getElementById('progressCard');
+      card.classList.remove('hidden');
+      document.getElementById('jobTitle').textContent = bodyPayload.playlistTitle || 'Downloading...';
+      document.getElementById('jobSummary').textContent = 'Starting...';
+      document.getElementById('overallBar').style.width = '0%';
+      document.getElementById('doneActions').innerHTML = '';
+      document.getElementById('cancelBtn').classList.remove('hidden');
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bodyPayload),
+      });
+      const data = await res.json();
+      if (!res.ok) return showToast(data.error || 'Download failed');
+      activeJobId = data.jobId;
+
+      activePoll = setInterval(async () => {
+        const r = await fetch(`/api/jobs/${activeJobId}`);
+        if (!r.ok) return;
+        const st = await r.json();
+        const tracks = st.tracks || [];
+        const doneCount = tracks.filter((x) => x.status === 'done').length;
+        const avg = tracks.length ? tracks.reduce((s, x) => s + (x.status === 'done' ? 100 : x.progress || 0), 0) / tracks.length : 0;
+        document.getElementById('overallBar').style.width = `${Math.round(avg)}%`;
+        document.getElementById('jobSummary').textContent = `${doneCount} / ${tracks.length} completed`;
+        document.getElementById('jobTrackList').innerHTML = tracks
+          .map((t) => `<div class="song-sub">${t.index}. ${escapeHtml(t.title)} — ${t.status} (${t.progress || 0}%)${t.error ? ' • ' + escapeHtml(t.error) : ''}</div>`)
+          .join('');
+        if (st.status === 'done') {
+          clearInterval(activePoll);
+          document.getElementById('cancelBtn').classList.add('hidden');
+          if (isOffline) {
+            await loadOfflineTracks();
+            showToast(`Saved ${st.completedCount} song(s) offline in app!`);
+          } else {
+            showToast(`Downloaded ${st.completedCount} MP3(s) to storage!`);
+          }
+        } else if (st.status === 'error' || st.status === 'cancelled') {
+          clearInterval(activePoll);
+          document.getElementById('cancelBtn').classList.add('hidden');
+          showToast(st.error || 'Stopped');
+        }
+      }, 600);
+    }
+
+    // --- FIRST-TIME ONBOARDING & APP TOUR ---
+    const OB_SLIDES = [
+      {
+        badge: 'Welcome • Developer & Terms',
+        title: 'Resonance',
+        desc: 'Fast, ad-free music streaming, live-synced playlists, and offline MP3 downloads — built for personal listening.',
+        box: `
+          <div style="margin-bottom:8px;"><b>Developer:</b> Suyash</div>
+          <div style="margin-bottom:8px;"><b>About:</b> Streams high-quality YouTube Music audio with smart recommendations, background playback, and local offline storage.</div>
+          <div><b>Terms of Use:</b> For personal, non-commercial use only. All playlists, search history, and offline downloads stay privately on your device.</div>
+        `,
+        eq: true,
+      },
+      {
+        badge: 'Step 1 • Home & Search',
+        title: 'Smart Home & Albums Search',
+        desc: 'Home learns from your search history and music taste to build personalized Song Mixes.',
+        box: `
+          <div style="margin-bottom:6px;">• <b>Mood Chips:</b> Filter Home mixes by <i>Romance</i>, <i>Relax</i>, <i>Feel good</i>, or <i>Energise</i>.</div>
+          <div style="margin-bottom:6px;">• <b>Songs + Albums:</b> Search finds YouTube Music songs and full albums in one place.</div>
+          <div>• <b>Unlimited Radio:</b> Playing any song from Search automatically queues similar-genre music nonstop.</div>
+        `,
+      },
+      {
+        badge: 'Step 2 • Library & Live Sync',
+        title: 'Save & Sync Playlists',
+        desc: 'Import any YouTube playlist without downloading it first, and keep it updated automatically.',
+        box: `
+          <div style="margin-bottom:6px;">• <b>+ New Playlist:</b> Paste a YouTube playlist link to save all songs (even 100+ tracks) into your Library.</div>
+          <div style="margin-bottom:6px;">• <b>Live Sync:</b> Newly added songs on YouTube appear right at the top when synced.</div>
+          <div>• <b>Shuffle Play:</b> Use Shuffle on Home, Playlists, Albums, or Downloads for true random playback.</div>
+        `,
+      },
+      {
+        badge: 'Step 3 • Offline & MP3s',
+        title: 'Listen Offline Anytime',
+        desc: 'Save songs in-app to play without internet, or export MP3 files directly to phone storage.',
+        box: `
+          <div style="margin-bottom:6px;">• <b>Downloads Tab:</b> Offline songs are grouped by playlist (single songs go to <i>Downloaded Songs</i>) with green <b>✓</b> badges.</div>
+          <div style="margin-bottom:6px;">• <b>Auto-Download:</b> Adding a new song to an offline playlist downloads it automatically.</div>
+          <div>• <b>Quality (S Icon):</b> Tap the <b>S</b> avatar at top-right to change streaming &amp; MP3 download quality (320k default).</div>
+        `,
+      },
+      {
+        badge: 'Step 4 • Player & Gestures',
+        title: 'Up Next Queue Gestures',
+        desc: 'Control your queue effortlessly while music plays in the background and pauses automatically during calls.',
+        box: `
+          <div style="margin-bottom:6px;">• <b>Long-Tap &amp; Drag:</b> Hold any song in <i>Up Next</i> and slide up/down to reorder it.</div>
+          <div style="margin-bottom:6px;">• <b>Swipe Left:</b> Remove a song from the queue.</div>
+          <div>• <b>Swipe Right:</b> Add a queued song directly into any playlist.</div>
+        `,
+      },
+    ];
+    let obIndex = 0;
+
+    function renderOnboardingSlide() {
+      const s = OB_SLIDES[obIndex];
+      document.getElementById('obStepLabel').textContent = `${obIndex + 1} / ${OB_SLIDES.length}`;
+      document.getElementById('obStage').innerHTML = `
+        <div class="ob-card">
+          ${s.eq ? '<div class="ob-eq"><span></span><span></span><span></span><span></span></div>' : ''}
+          <div><span class="ob-badge">${s.badge}</span></div>
+          <div class="ob-title">${s.title}</div>
+          <div class="ob-desc">${s.desc}</div>
+          <div class="ob-box">${s.box}</div>
+        </div>
+      `;
+      document.getElementById('obDots').innerHTML = OB_SLIDES.map((_, i) =>
+        `<span class="ob-dot ${i === obIndex ? 'active' : ''}"></span>`
+      ).join('');
+      const prevBtn = document.getElementById('obPrevBtn');
+      const nextBtn = document.getElementById('obNextBtn');
+      prevBtn.disabled = obIndex === 0;
+      prevBtn.style.visibility = obIndex === 0 ? 'hidden' : 'visible';
+      nextBtn.textContent = obIndex === OB_SLIDES.length - 1 ? 'Get Started' : 'Next';
+    }
+
+    window.startOnboarding = (force = false) => {
+      if (!force && (appSettings.onboardingDone || localStorage.getItem('suyash_onboarding_done') === '1')) return;
+      obIndex = 0;
+      renderOnboardingSlide();
+      document.getElementById('onboardingOverlay').classList.remove('hidden');
+    };
+
+    document.getElementById('obPrevBtn').addEventListener('click', () => {
+      if (obIndex > 0) {
+        obIndex--;
+        renderOnboardingSlide();
+      }
+    });
+    document.getElementById('obNextBtn').addEventListener('click', async () => {
+      if (obIndex < OB_SLIDES.length - 1) {
+        obIndex++;
+        renderOnboardingSlide();
+      } else {
+        document.getElementById('onboardingOverlay').classList.add('hidden');
+        localStorage.setItem('suyash_onboarding_done', '1');
+        appSettings.onboardingDone = true;
+        try {
+          await fetch('/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ onboardingDone: true }),
+          });
+        } catch {}
+      }
+    });
+
+    function updateAvatarInitial(name) {
+      const ch = String(name || 'R').trim().charAt(0).toUpperCase() || 'R';
+      document.querySelectorAll('.avatar-s').forEach((el) => { el.textContent = ch; });
+    }
+
+    // --- MANDATORY AUTH & CLOUD SYNC ---
+    let authState = { loggedIn: false, user: null, entitlements: { unlockAll: true, plan: 'free' } };
+    let authMode = 'login'; // 'login' | 'signup' | 'otp_verify'
+    let authOtpEmail = '';
+    let authOtpName = '';
+    let authOtpType = 'email';
+    let loginMethod = 'password'; // 'password' | 'otp'
+    let resendCooldownTimer = null;
+
+    function setAuthMsg(text, kind = 'err') {
+      const el = document.getElementById('authMsgBox');
+      if (!el) return;
+      if (!text) { el.className = 'auth-msg'; el.textContent = ''; return; }
+      el.className = `auth-msg ${kind}`;
+      el.textContent = text;
+    }
+
+    function setBtnLoading(btnId, loading, loadingLabel, idleLabel) {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      btn.disabled = loading;
+      btn.innerHTML = loading ? `<span class="btn-spinner"></span><span>${loadingLabel}</span>` : idleLabel;
+    }
+
+    window.setAuthMode = (m) => {
+      authMode = m;
+      document.getElementById('authTabLogin').classList.toggle('active', m === 'login' || m === 'otp_verify');
+      document.getElementById('authTabSignup').classList.toggle('active', m === 'signup');
+      renderAuthForm();
+    };
+
+    window.toggleLoginMethod = (meth) => {
+      loginMethod = meth;
+      renderAuthForm();
+    };
+
+    function renderAuthForm() {
+      const box = document.getElementById('authFormBody');
+      if (authMode === 'reset_verify') {
+        box.innerHTML = `
+          <div id="authMsgBox" class="auth-msg ok">6-digit reset OTP sent to ${escapeHtml(authOtpEmail)}.</div>
+          <input id="authResetOtp" class="auth-input" type="text" inputmode="numeric" maxlength="8" placeholder="Enter 6-digit OTP code" />
+          <input id="authNewPass" class="auth-input" type="password" placeholder="New Password (min 6 characters)" />
+          <button id="btnResetPass" class="auth-submit" onclick="submitResetPassword()">Update Password &amp; Sign In</button>
+          <div style="display:flex;justify-content:space-between;margin-top:10px;">
+            <button class="auth-link" onclick="setAuthMode('login')">← Back</button>
+            <button id="btnResendReset" class="auth-link" onclick="resendResetOtp()">Resend OTP</button>
+          </div>
+        `;
+        return;
+      }
+      if (authMode === 'otp_verify') {
+        box.innerHTML = `
+          <div id="authMsgBox" class="auth-msg ok">OTP sent to ${escapeHtml(authOtpEmail)}. Check your inbox or spam folder.</div>
+          <input id="authOtpCode" class="auth-input" type="text" inputmode="numeric" maxlength="8" placeholder="Enter 6-digit OTP code" />
+          <button id="btnVerifyOtp" class="auth-submit" onclick="submitOtpVerify()">Verify &amp; Continue</button>
+          <div style="display:flex;justify-content:space-between;margin-top:10px;">
+            <button class="auth-link" onclick="setAuthMode('login')">← Back</button>
+            <button id="btnResendOtp" class="auth-link" onclick="resendOtp()">Resend OTP</button>
+          </div>
+        `;
+        return;
+      }
+      if (authMode === 'signup') {
+        box.innerHTML = `
+          <div id="authMsgBox" class="auth-msg"></div>
+          <input id="authName" class="auth-input" type="text" placeholder="Full Name" />
+          <input id="authEmail" class="auth-input" type="email" placeholder="Email Address" />
+          <input id="authPass" class="auth-input" type="password" placeholder="Password (min 6 characters)" />
+          <button id="btnSignup" class="auth-submit" onclick="submitSignup()">Create Account</button>
+          <div class="song-sub" style="margin-top:10px;text-align:center;">We'll verify your email with a 6-digit OTP if required.</div>
+        `;
+        return;
+      }
+      if (loginMethod === 'otp') {
+        box.innerHTML = `
+          <div id="authMsgBox" class="auth-msg"></div>
+          <input id="authEmail" class="auth-input" type="email" placeholder="Email Address" />
+          <button id="btnSendOtp" class="auth-submit" onclick="submitSendLoginOtp()">Send 6-Digit Email OTP</button>
+          <div style="text-align:center;margin-top:10px;">
+            <button class="auth-link" onclick="toggleLoginMethod('password')">Use Password instead</button>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div id="authMsgBox" class="auth-msg"></div>
+          <input id="authEmail" class="auth-input" type="email" placeholder="Email Address" />
+          <input id="authPass" class="auth-input" type="password" placeholder="Password" />
+          <button id="btnLoginPass" class="auth-submit" onclick="submitLoginPassword()">Sign In</button>
+          <div style="display:flex;justify-content:space-between;margin-top:10px;">
+            <button class="auth-link" onclick="toggleLoginMethod('otp')">Sign in with Email OTP</button>
+            <button id="btnForgot" class="auth-link" onclick="submitForgotPassword()">Forgot Password?</button>
+          </div>
+        `;
+      }
+    }
+
+    async function onAuthSuccess(state) {
+      authState = state;
+      if (state?.entitlements?.isBanned) {
+        document.getElementById('authOverlay').classList.remove('hidden');
+        document.getElementById('authFormBody').innerHTML = `
+          <div class="auth-msg err">Your account has been suspended by the administrator.</div>
+          <button class="auth-submit" onclick="doLogout()">Sign Out</button>
+        `;
+        return;
+      }
+      document.getElementById('authOverlay').classList.add('hidden');
+      const name = state?.user?.fullName || state?.user?.email || 'R';
+      updateAvatarInitial(name);
+      loadHome('');
+      loadLibraries(false);
+      loadOfflineTracks();
+    }
+
+    window.submitLoginPassword = async () => {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPass').value;
+      if (!email || !password) return setAuthMsg('Please enter your email and password.');
+      setAuthMsg('');
+      setBtnLoading('btnLoginPass', true, 'Signing in...', 'Sign In');
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        showToast('Welcome back!');
+        onAuthSuccess(data);
+      } catch (err) {
+        setAuthMsg(err.message);
+        setBtnLoading('btnLoginPass', false, '', 'Sign In');
+      }
+    };
+
+    window.submitSignup = async () => {
+      const name = document.getElementById('authName').value.trim();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPass').value;
+      if (!name || !email || password.length < 6) return setAuthMsg('Enter full name, email & password (min 6 chars).');
+      setAuthMsg('');
+      setBtnLoading('btnSignup', true, 'Creating account & sending OTP...', 'Create Account');
+      try {
+        const res = await fetch('/api/auth/signup', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Signup failed');
+        if (data.needsOtp) {
+          authOtpEmail = email;
+          authOtpName = name;
+          authOtpType = 'signup';
+          setAuthMode('otp_verify');
+        } else if (data.loggedIn) {
+          showToast('Account created!');
+          onAuthSuccess(data);
+        }
+      } catch (err) {
+        setAuthMsg(err.message);
+        setBtnLoading('btnSignup', false, '', 'Create Account');
+      }
+    };
+
+    window.submitSendLoginOtp = async () => {
+      const email = document.getElementById('authEmail').value.trim();
+      if (!email) return setAuthMsg('Please enter your email address.');
+      setAuthMsg('');
+      setBtnLoading('btnSendOtp', true, 'Sending OTP...', 'Send 6-Digit Email OTP');
+      try {
+        const res = await fetch('/api/auth/send-otp', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to send OTP');
+        setBtnLoading('btnSendOtp', true, 'OTP Sent ✓', 'Send 6-Digit Email OTP');
+        authOtpEmail = email;
+        authOtpName = '';
+        authOtpType = 'email';
+        setTimeout(() => setAuthMode('otp_verify'), 450);
+      } catch (err) {
+        setAuthMsg(err.message);
+        setBtnLoading('btnSendOtp', false, '', 'Send 6-Digit Email OTP');
+      }
+    };
+
+    window.resendOtp = async () => {
+      const btn = document.getElementById('btnResendOtp');
+      if (!btn || btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = 'Sending OTP...';
+      try {
+        const res = await fetch('/api/auth/send-otp', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: authOtpEmail, name: authOtpName })
+        });
+        if (!res.ok) throw new Error('Failed to resend OTP');
+        setAuthMsg(`OTP resent to ${authOtpEmail}!`, 'ok');
+        let sec = 30;
+        btn.textContent = `Resent ✓ (${sec}s)`;
+        clearInterval(resendCooldownTimer);
+        resendCooldownTimer = setInterval(() => {
+          sec--;
+          if (sec <= 0) {
+            clearInterval(resendCooldownTimer);
+            btn.disabled = false;
+            btn.textContent = 'Resend OTP';
+          } else {
+            btn.textContent = `Resent ✓ (${sec}s)`;
+          }
+        }, 1000);
+      } catch (err) {
+        setAuthMsg(err.message);
+        btn.disabled = false;
+        btn.textContent = 'Resend OTP';
+      }
+    };
+
+    window.submitOtpVerify = async () => {
+      const token = document.getElementById('authOtpCode').value.trim();
+      if (!token) return setAuthMsg('Enter the 6-digit OTP code.');
+      setAuthMsg('');
+      setBtnLoading('btnVerifyOtp', true, 'Verifying OTP...', 'Verify & Continue');
+      try {
+        const res = await fetch('/api/auth/verify-otp', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: authOtpEmail, token, type: authOtpType, name: authOtpName })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Invalid or expired OTP');
+        showToast('Verified & signed in!');
+        onAuthSuccess(data);
+      } catch (err) {
+        setAuthMsg(err.message);
+        setBtnLoading('btnVerifyOtp', false, '', 'Verify & Continue');
+      }
+    };
+
+    window.submitForgotPassword = async () => {
+      const email = document.getElementById('authEmail')?.value.trim();
+      if (!email) return setAuthMsg('Enter your email address above first.');
+      const btn = document.getElementById('btnForgot');
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending reset OTP...'; }
+      try {
+        const res = await fetch('/api/auth/forgot', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed');
+        authOtpEmail = email;
+        setAuthMode('reset_verify');
+      } catch (err) {
+        setAuthMsg(err.message);
+        if (btn) { btn.disabled = false; btn.textContent = 'Forgot Password?'; }
+      }
+    };
+
+    window.resendResetOtp = async () => {
+      const btn = document.getElementById('btnResendReset');
+      if (!btn || btn.disabled) return;
+      btn.disabled = true;
+      btn.textContent = 'Sending OTP...';
+      try {
+        const res = await fetch('/api/auth/forgot', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: authOtpEmail })
+        });
+        if (!res.ok) throw new Error('Failed to resend OTP');
+        setAuthMsg(`Reset OTP resent to ${authOtpEmail}!`, 'ok');
+        btn.textContent = 'Resent ✓';
+        setTimeout(() => { btn.disabled = false; btn.textContent = 'Resend OTP'; }, 30000);
+      } catch (err) {
+        setAuthMsg(err.message);
+        btn.disabled = false;
+        btn.textContent = 'Resend OTP';
+      }
+    };
+
+    window.submitResetPassword = async () => {
+      const token = document.getElementById('authResetOtp').value.trim();
+      const newPassword = document.getElementById('authNewPass').value;
+      if (!token || newPassword.length < 6) return setAuthMsg('Enter the 6-digit OTP and new password (min 6 chars).');
+      setAuthMsg('');
+      setBtnLoading('btnResetPass', true, 'Updating password...', 'Update Password & Sign In');
+      try {
+        const res = await fetch('/api/auth/reset-password', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: authOtpEmail, token, newPassword })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Reset failed');
+        showToast('Password updated & signed in!');
+        onAuthSuccess(data);
+      } catch (err) {
+        setAuthMsg(err.message);
+        setBtnLoading('btnResetPass', false, '', 'Update Password & Sign In');
+      }
+    };
+
+    window.doLogout = async () => {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      authState = { loggedIn: false, user: null, entitlements: { unlockAll: true, plan: 'free' } };
+      updateAvatarInitial('R');
+      setAuthMode('login');
+      document.getElementById('authOverlay').classList.remove('hidden');
+    };
+
+    const INAPP_GRADS = {
+      promo: 'linear-gradient(135deg,#ff2a5f,#ff8a00)',
+      thankyou: 'linear-gradient(135deg,#d4af37,#ff8a00)',
+      gold: 'linear-gradient(135deg,#d4af37,#ff8a00)',
+      neon: 'linear-gradient(135deg,#6f42c1,#ff2a5f)',
+      minimal: 'linear-gradient(135deg,#2c2c38,#181820)',
+      feature: 'linear-gradient(135deg,#6f42c1,#00c6ff)',
+      alert: 'linear-gradient(135deg,#ff416c,#ff4b2b)',
+      custom: 'linear-gradient(135deg,#2b2b36,#18181f)'
+    };
+
+    function personalizeNotifText(str, name) {
+      return String(str || '').replace(/\{\{name\}\}/g, name || 'Listener');
+    }
+
+    function closeCenterNotif() {
+      document.getElementById('centerNotifBackdrop')?.classList.add('hidden');
+    }
+
+    function runInAppCta(action, url) {
+      closeCenterNotif();
+      closeModal();
+      document.getElementById('inAppBanner')?.classList.add('hidden');
+      if (action === 'open_settings') openSettingsSheet();
+      else if (action === 'open_search') switchTab('search');
+      else if (action === 'open_url' && url) window.open(url, '_blank');
+    }
+
+    function showInAppPopup(n, userName) {
+      const grad = INAPP_GRADS[n.template] || INAPP_GRADS.custom;
+      const title = escapeHtml(personalizeNotifText(n.title, userName));
+      const msg = escapeHtml(personalizeNotifText(n.message, userName)).replace(/\n/g, '<br>');
+      const imgHtml = n.imageUrl ? `<img src="${escapeHtml(n.imageUrl)}" style="width:100%;max-height:160px;object-fit:cover;border-radius:12px;margin-bottom:12px;" alt="" />` : '';
+      const isThanks = Boolean(n.isThankYou || n.template === 'gold' || n.template === 'thankyou');
+      const iconEmoji = isThanks ? '👑' : (n.template === 'promo' ? '✨' : (n.template === 'feature' ? '🚀' : (n.template === 'alert' ? '🔔' : '🎵')));
+      const perksHtml = isThanks ? `
+        <div class="pro-perks-grid">
+          <div class="pro-perk-item"><span style="color:#1db954;">✓</span> 320 kbps Audio</div>
+          <div class="pro-perk-item"><span style="color:#1db954;">✓</span> Offline Downloads</div>
+          <div class="pro-perk-item"><span style="color:#1db954;">✓</span> Background Play</div>
+          <div class="pro-perk-item"><span style="color:#1db954;">✓</span> MP3 Export</div>
+        </div>` : '';
+      const ctaLabel = n.ctaLabel ? escapeHtml(n.ctaLabel) : 'Got it';
+      const ctaAct = n.ctaAction || 'dismiss';
+      const ctaUrl = escapeHtml(n.ctaUrl || '');
+      const card = document.getElementById('centerNotifCard');
+      card.innerHTML = `
+        <div class="center-notif-hero" style="background:${grad};color:#fff;">
+          <button onclick="closeCenterNotif()" style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.32);color:#fff;border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-weight:700;">✕</button>
+          <div class="center-notif-icon">${iconEmoji}</div>
+          <div style="font-size:1.22rem;font-weight:800;line-height:1.28;">${title}</div>
+          ${isThanks ? '<div style="font-size:0.75rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;opacity:0.9;margin-top:6px;">Resonance Pro Activated</div>' : ''}
+        </div>
+        <div style="padding:18px 20px 22px;text-align:center;">
+          ${imgHtml}
+          <div style="color:#d4d4dc;font-size:0.9rem;line-height:1.55;">${msg}</div>
+          ${perksHtml}
+          <button onclick="runInAppCta('${ctaAct}','${ctaUrl}')" style="width:100%;margin-top:${isThanks ? '2px' : '16px'};padding:13px 18px;border:none;border-radius:999px;background:${grad};color:#fff;font-size:0.95rem;font-weight:800;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,0.4);">${ctaLabel}</button>
+        </div>
+      `;
+      document.getElementById('centerNotifBackdrop').classList.remove('hidden');
+    }
+
+    function showInAppBanner(n, userName) {
+      const b = document.getElementById('inAppBanner');
+      if (!b) return;
+      const grad = INAPP_GRADS[n.template] || INAPP_GRADS.custom;
+      const title = escapeHtml(personalizeNotifText(n.title, userName));
+      const msg = escapeHtml(personalizeNotifText(n.message, userName));
+      const ctaAct = n.ctaAction || 'dismiss';
+      const ctaUrl = escapeHtml(n.ctaUrl || '');
+      b.style.background = grad;
+      b.innerHTML = `
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:800;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${title}</div>
+          <div style="font-size:0.78rem;opacity:0.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${msg}</div>
+        </div>
+        ${n.ctaLabel ? `<button onclick="runInAppCta('${ctaAct}','${ctaUrl}')" style="background:#fff;color:#050505;border:none;border-radius:99px;padding:6px 12px;font-size:0.76rem;font-weight:800;flex-shrink:0;cursor:pointer;">${escapeHtml(n.ctaLabel)}</button>` : ''}
+        <button onclick="document.getElementById('inAppBanner').classList.add('hidden')" style="background:rgba(0,0,0,0.3);color:#fff;border:none;width:26px;height:26px;border-radius:50%;flex-shrink:0;cursor:pointer;">✕</button>
+      `;
+      b.classList.remove('hidden');
+    }
+
+    async function checkInAppNotifications() {
+      try {
+        const res = await fetch('/api/notifications');
+        if (!res.ok) return;
+        const data = await res.json();
+        const prof = data.profile || {};
+        const uid = prof.id || '';
+        const plan = (prof.plan || 'free').toLowerCase();
+        const hasPro = Boolean(prof.hasPro);
+        const userName = (prof.fullName || prof.email || 'Listener').split(' ')[0];
+
+        // 0. Auto-upgrade audio quality to Highest (320 kbps) when Pro is activated
+        if (uid) {
+          const qualKey = 'res_pro_qual_applied_' + uid;
+          if (plan === 'pro' || hasPro) {
+            if (!localStorage.getItem(qualKey)) {
+              localStorage.setItem(qualKey, '1');
+              appSettings.playbackQuality = 'highest';
+              appSettings.downloadQuality = '320';
+              fetch('/api/settings', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ playbackQuality: 'highest', downloadQuality: '320' })
+              }).catch(() => {});
+            }
+          } else {
+            localStorage.removeItem(qualKey);
+          }
+        }
+
+        // 1. Pro-Upgrade Thank-You Automation (device transition fallback)
+        if (uid) {
+          const planKey = 'res_last_known_plan_' + uid;
+          const prevPlan = localStorage.getItem(planKey);
+          localStorage.setItem(planKey, plan);
+          const at = data.autoThankYou || {};
+          if (prevPlan && (prevPlan === 'free' || prevPlan === 'trial') && plan === 'pro' && at.enabled !== false) {
+            showInAppPopup({
+              isThankYou: true,
+              template: at.template || 'gold',
+              title: at.title || 'Welcome to Resonance Pro, {{name}}!',
+              message: at.message || 'Thank you for upgrading to Resonance Pro! Enjoy 320 kbps audio, offline downloads & background playback.',
+              ctaLabel: at.ctaLabel || 'Start Listening in Pro',
+              ctaAction: 'dismiss'
+            }, userName);
+            return;
+          }
+        }
+
+        // 2. Targeted / Broadcast Campaigns
+        const now = Date.now();
+        const campaigns = Array.isArray(data.campaigns) ? data.campaigns : [];
+        const match = campaigns.find((c) => {
+          if (!c || c.active === false) return false;
+          if (c.expiresAt && new Date(c.expiresAt).getTime() < now) return false;
+          if (c.frequency !== 'always' && localStorage.getItem('res_notif_seen_' + c.id)) return false;
+          if (c.target === 'all') return true;
+          if (c.target === 'free') return plan === 'free';
+          if (c.target === 'trial') return plan === 'trial';
+          if (c.target === 'pro') return plan === 'pro';
+          if (c.target === 'selected') return Array.isArray(c.userIds) && uid && c.userIds.includes(uid);
+          return false;
+        });
+        if (!match) return;
+        if (match.frequency !== 'always') localStorage.setItem('res_notif_seen_' + match.id, '1');
+        if (match.style === 'banner') showInAppBanner(match, userName);
+        else showInAppPopup(match, userName);
+        fetch('/api/notifications/ack', { method: 'POST' }).catch(() => {});
+      } catch {}
+    }
+
+    let apkUpdatePoll = null;
+    async function checkAppUpdates(manual = false) {
+      try {
+        if (manual) showToast('Checking for updates...');
+        const res = await fetch('/api/updates/check');
+        if (!res.ok) return;
+        const info = await res.json();
+        if (info.uiUpdated) {
+          showActionToast('App UI updated! Reload to apply', 'Reload', () => location.reload());
+          return;
+        }
+        if (info.apkUpdateAvailable) {
+          showApkUpdateModal(info);
+          return;
+        }
+        if (manual) showToast(`You're up to date (v${info.installedApkName || '1.0.0'} • UI v${info.activeUiVersion || 1})`);
+      } catch {
+        if (manual) showToast('Could not check updates');
+      }
+    }
+
+    function showApkUpdateModal(info) {
+      const card = document.getElementById('centerNotifCard');
+      const notes = escapeHtml(info.apkNotes || 'Bug fixes, performance improvements, and new features.').replace(/\n/g, '<br>');
+      const verLabel = escapeHtml(info.apkVersionName || ('v' + info.apkVersionCode));
+      const closeBtn = info.forceApkUpdate ? '' : `<button onclick="closeCenterNotif()" style="position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.32);color:#fff;border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;font-weight:700;">✕</button>`;
+      card.innerHTML = `
+        <div class="center-notif-hero" style="background:linear-gradient(135deg,#6f42c1,#ff2a5f);color:#fff;">
+          ${closeBtn}
+          <div class="center-notif-icon">🚀</div>
+          <div style="font-size:1.2rem;font-weight:800;">Update Available (${verLabel})</div>
+          <div style="font-size:0.76rem;opacity:0.9;margin-top:4px;">Current: v${escapeHtml(info.installedApkName || '1.0.0')}</div>
+        </div>
+        <div style="padding:18px 20px 22px;text-align:center;">
+          <div style="color:#d4d4dc;font-size:0.9rem;line-height:1.5;margin-bottom:16px;">${notes}</div>
+          <div id="apkUpdProgWrap" class="hidden" style="margin-bottom:14px;">
+            <div style="height:8px;background:rgba(255,255,255,0.12);border-radius:99px;overflow:hidden;">
+              <div id="apkUpdBar" style="height:100%;width:0%;background:linear-gradient(90deg,#ff2a5f,#ff8a00);transition:width 0.2s;"></div>
+            </div>
+            <div id="apkUpdTxt" class="song-sub" style="margin-top:6px;">Downloading update... 0%</div>
+          </div>
+          <button id="apkUpdBtn" onclick="startApkDownload('${escapeHtml(info.apkUrl || '').replace(/'/g, "\\'")}')" style="width:100%;padding:13px 18px;border:none;border-radius:999px;background:linear-gradient(135deg,#ff2a5f,#ff8a00);color:#fff;font-size:0.95rem;font-weight:800;cursor:pointer;">Update Now</button>
+          ${info.forceApkUpdate ? '' : `<button onclick="closeCenterNotif()" class="pill-outline" style="width:100%;margin-top:8px;padding:10px;">Later</button>`}
+        </div>
+      `;
+      document.getElementById('centerNotifBackdrop').classList.remove('hidden');
+    }
+
+    window.startApkDownload = async (apkUrl) => {
+      const btn = document.getElementById('apkUpdBtn');
+      const wrap = document.getElementById('apkUpdProgWrap');
+      const bar = document.getElementById('apkUpdBar');
+      const txt = document.getElementById('apkUpdTxt');
+      if (btn) { btn.disabled = true; btn.textContent = 'Downloading...'; }
+      if (wrap) wrap.classList.remove('hidden');
+      await fetch('/api/updates/install-apk', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ apkUrl })
+      });
+      if (apkUpdatePoll) clearInterval(apkUpdatePoll);
+      apkUpdatePoll = setInterval(async () => {
+        try {
+          const st = await fetch('/api/updates/apk-status').then((r) => r.json());
+          if (bar) bar.style.width = `${st.progress || 0}%`;
+          if (txt) txt.textContent = st.status === 'ready' ? 'Opening Android installer...' : `Downloading update... ${st.progress || 0}%`;
+          if (st.status === 'ready') {
+            clearInterval(apkUpdatePoll);
+            if (btn) { btn.disabled = false; btn.textContent = 'Install Ready'; }
+          } else if (st.status === 'error') {
+            clearInterval(apkUpdatePoll);
+            if (txt) txt.textContent = 'Error: ' + (st.error || 'Download failed');
+            if (btn) { btn.disabled = false; btn.textContent = 'Retry Update'; }
+          }
+        } catch {}
+      }, 450);
+    };
+
+    // --- INIT ---
+    (async () => {
+      await loadSettings();
+      startOnboarding(false);
+      let requiresAuth = false;
+      try {
+        const ar = await fetch('/api/auth/state');
+        if (ar.ok) {
+          requiresAuth = true;
+          authState = await ar.json();
+        }
+      } catch {}
+      if (requiresAuth && !authState.loggedIn) {
+        updateAvatarInitial('R');
+        setAuthMode('login');
+        document.getElementById('authOverlay').classList.remove('hidden');
+      } else {
+        updateAvatarInitial(authState?.user?.fullName || authState?.user?.email || appSettings.userName || 'R');
+        if (requiresAuth) fetch('/api/auth/sync', { method: 'POST' }).then(() => { loadLibraries(false); checkInAppNotifications(); setTimeout(() => checkAppUpdates(false), 1800); }).catch(() => {});
+        loadHome('');
+        loadLibraries(false);
+        loadOfflineTracks();
+      }
+      try {
+        const h = await fetch('/api/health').then((r) => r.json());
+        isNativePlayer = Boolean(h.nativePlayer);
+        if (isNativePlayer) {
+          setInterval(async () => {
+            if (document.hidden) return;
+            try {
+              const st = await fetch('/api/player/state').then((r) => r.json());
+              if (st.queue && st.queue.length) {
+                playQueue = st.queue;
+                playIndex = st.index;
+                radioMode = Boolean(st.radio);
+                shuffleOn = Boolean(st.shuffle);
+                repeatMode = st.repeat || 'off';
+                document.getElementById('fpShuffleBtn').classList.toggle('active', shuffleOn);
+                updateRepeatUI();
+                updateNowPlayingUI(playQueue[playIndex], st.playing, st.loading, st.position, st.duration);
+              }
+              if (st.error && st.errorSeq !== lastSeenErrorSeq) {
+                lastSeenErrorSeq = st.errorSeq;
+                showToast(st.error);
+              }
+            } catch {}
+          }, 900);
+        }
+      } catch {}
+    })();
+  </script>
+</body>
+</html>
