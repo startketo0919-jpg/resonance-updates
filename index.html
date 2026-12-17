@@ -531,8 +531,8 @@
     }
     .full-player.banner-expanded .fp-main {
       position: static;
-      justify-content: flex-start;
-      padding-top: 45vh;
+      justify-content: flex-end;
+      padding-top: 48vh;
     }
     .full-player.banner-expanded .fp-main > *:not(.fp-art-wrap) {
       position: relative;
@@ -544,7 +544,7 @@
       left: 0;
       right: 0;
       width: 100%;
-      height: 56vh;
+      height: 58vh;
       margin: 0;
       z-index: 1;
       overflow: hidden;
@@ -1257,7 +1257,7 @@
     <div id="fpSongView" class="fp-main">
       <div class="fp-art-wrap" onclick="toggleBannerExpand()">
         <img id="fpArt" class="fp-art" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" />
-        <div id="fpBannerHint" class="fp-banner-hint hidden">Tap artwork to resize</div>
+        <div id="fpBannerHint" class="fp-banner-hint hidden">Tap banner to minimize</div>
       </div>
       <h2 id="fpTitle" class="fp-title">Nothing playing</h2>
       <p id="fpArtist" class="fp-artist">Select a song to play</p>
