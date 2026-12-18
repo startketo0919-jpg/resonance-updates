@@ -531,10 +531,13 @@
       padding: calc(16px + var(--safe-top)) 20px 0;
       filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.75));
     }
-    .full-player.banner-expanded .fp-main {
+    .full-player.banner-expanded #fpSongView {
       position: static;
       justify-content: flex-end;
       padding: 46vh 20px calc(20px + var(--safe-bottom));
+    }
+    .full-player.banner-expanded #fpQueueView {
+      padding: 14px 12px calc(20px + var(--safe-bottom));
     }
     .full-player.banner-expanded .fp-main > *:not(.fp-art-wrap) {
       position: relative;
