@@ -1741,6 +1741,8 @@
     window.toggleLikeCurrent = async (action) => {
       const t = playQueue[playIndex];
       if (!t) return;
+      const prevLikedLib = libraries.find((l) => l.id === 'liked_music' || l.isAutoLiked);
+      const wasOfflineEnabled = Boolean(prevLikedLib && (prevLikedLib.offlineDownloaded || isLibraryDownloaded(prevLikedLib)));
       try {
         const res = await fetch('/api/liked/toggle', {
           method: 'POST',
@@ -1757,6 +1759,19 @@
         updateLikeUI(t);
         if (action === 'like') {
           showToast(data.liked ? 'Added to Liked Music' : 'Removed from Liked Music');
+          const curLikedLib = libraries.find((l) => l.id === 'liked_music' || l.isAutoLiked);
+          const shouldAutoDl = data.liked && (wasOfflineEnabled || curLikedLib?.offlineDownloaded);
+          if (shouldAutoDl && !data.autoDownloadJobId && isProActive() && !offlineTracks.some((x) => x.id === t.id)) {
+            fetch('/api/offline', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ playlistId: 'liked_music', playlistTitle: 'Liked Music', tracks: [t], quality: appSettings.downloadQuality }),
+            }).then((r) => r.json()).then((j) => {
+              if (j && j.jobId) trackBackgroundOfflineJob(j.jobId, 'Liked Music');
+            }).catch(() => {});
+          } else if (data.autoDownloadJobId) {
+            trackBackgroundOfflineJob(data.autoDownloadJobId, 'Liked Music');
+          }
         } else {
           showToast('Disliked — skipping');
           nextTrack();
