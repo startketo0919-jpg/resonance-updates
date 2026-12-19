@@ -3900,7 +3900,18 @@
             try {
               const st = await fetch('/api/player/state').then((r) => r.json());
               if (st.queue && st.queue.length) {
-                playQueue = st.queue;
+                let nextQ = st.queue.slice();
+                if (pendingPlayNextTracks.length > 0 && st.index >= 0 && st.index < nextQ.length) {
+                  const curId = nextQ[st.index]?.id;
+                  pendingPlayNextTracks = pendingPlayNextTracks.filter((x) => x && x.id && x.id !== curId);
+                  if (pendingPlayNextTracks.length > 0) {
+                    const pnIds = new Set(pendingPlayNextTracks.map((x) => x.id));
+                    const before = nextQ.slice(0, st.index + 1);
+                    const after = nextQ.slice(st.index + 1).filter((x) => x && !pnIds.has(x.id));
+                    nextQ = [...before, ...pendingPlayNextTracks, ...after];
+                  }
+                }
+                playQueue = nextQ;
                 playIndex = st.index;
                 radioMode = Boolean(st.radio);
                 shuffleOn = Boolean(st.shuffle);
