@@ -1569,6 +1569,62 @@
       return playQueue;
     }
 
+    let pendingPlayNextTracks = [];
+
+    window.playNextFrom = async (source, i) => {
+      const list = getTrackListBySource(source);
+      const t = list[i];
+      if (!t) return;
+      if (!playQueue.length || playIndex < 0) {
+        await playQueueAt([t], 0, true);
+        showToast(`Playing "${t.title}"`);
+        return;
+      }
+      if (isNativePlayer) {
+        try {
+          const ir = await fetch('/api/player/insert', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ track: t })
+          });
+          if (ir.ok) {
+            const st = await ir.json();
+            if (st.queue) {
+              playQueue = st.queue;
+              playIndex = st.index;
+              updateNowPlayingUI(playQueue[playIndex], st.playing, st.loading, st.position, st.duration);
+            }
+            showToast(`Added "${t.title}" to Play Next`);
+            return;
+          }
+        } catch {}
+        // OTA fallback for APKs without /api/player/insert
+        const existingIdx = playQueue.findIndex((x, idx) => idx > playIndex && x && x.id === t.id);
+        if (existingIdx >= 0) {
+          const targetIdx = playIndex + 1;
+          if (existingIdx !== targetIdx) {
+            await fetch('/api/player/reorder', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ fromIndex: existingIdx, toIndex: targetIdx })
+            }).catch(() => {});
+            const [moved] = playQueue.splice(existingIdx, 1);
+            playQueue.splice(targetIdx, 0, moved);
+          }
+          showToast(`Moved "${t.title}" to Play Next`);
+          return;
+        }
+        // Fallback: remember it locally and play it on nextTrack()
+        pendingPlayNextTracks = pendingPlayNextTracks.filter((x) => x.id !== t.id);
+        pendingPlayNextTracks.unshift(t);
+        playQueue.splice(playIndex + 1, 0, t);
+        showToast(`Added "${t.title}" to Play Next`);
+        return;
+      }
+      playQueue.splice(playIndex + 1, 0, t);
+      showToast(`Added "${t.title}" to Play Next`);
+    };
+
     window.playFrom = (source, i) => {
       const list = getTrackListBySource(source);
       if (source === 'search' || source === 'home') {
@@ -1591,6 +1647,7 @@
       openModal(`
         <div style="font-weight:700;margin-bottom:8px;">${escapeHtml(t.title)}</div>
         <button class="sheet-item" onclick="closeModal(); playFrom('${source}', ${i})">Play now</button>
+        <button class="sheet-item" onclick="closeModal(); playNextFrom('${source}', ${i})">Play Next</button>
         <button class="sheet-item" onclick="closeModal(); openAddToLibraryModal([getTrackListBySource('${source}')[${i}]])">Add to library (without downloading)</button>
         ${source !== 'offline' ? `<button class="sheet-item" onclick="closeModal(); saveOfflineJob({ playlistTitle: getTrackListBySource('${source}')[${i}].title, tracks: [getTrackListBySource('${source}')[${i}]] })">Save offline in app (no internet needed)</button>` : ''}
         <button class="sheet-item" onclick="closeModal(); startJob({ playlistTitle: getTrackListBySource('${source}')[${i}].title, tracks: [getTrackListBySource('${source}')[${i}]], forceFormat: 'unzipped' })">Download MP3 to storage (${appSettings.downloadQuality}k)</button>
@@ -2825,6 +2882,12 @@
       }
     }
     async function nextTrack() {
+      if (isNativePlayer && pendingPlayNextTracks.length > 0) {
+        const nextUp = pendingPlayNextTracks.shift();
+        const rest = playQueue.slice(playIndex + 1).filter((x) => x && x.id !== nextUp.id);
+        await playQueueAt([nextUp, ...rest], 0, radioMode, shuffleOn);
+        return;
+      }
       if (isNativePlayer) {
         await fetch('/api/player/next', { method: 'POST' });
       } else if (playIndex + 1 < playQueue.length) {
