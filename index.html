@@ -523,7 +523,7 @@
     }
     .full-player.banner-expanded {
       padding: 0 !important;
-      background: linear-gradient(180deg, #1b0f18 0%, #120a10 62%, #070507 100%);
+      background: linear-gradient(180deg, #161108 0%, #090805 60%, #030303 100%);
     }
     .full-player.banner-expanded .fp-top {
       position: relative;
@@ -561,7 +561,7 @@
       pointer-events: none;
       background:
         linear-gradient(to bottom, rgba(0, 0, 0, 0.68) 0%, rgba(0, 0, 0, 0.2) 26%, transparent 45%),
-        linear-gradient(to top, #120a10 0%, rgba(18, 10, 16, 0.78) 18%, transparent 42%);
+        linear-gradient(to top, #050504 0%, rgba(16, 13, 6, 0.92) 16%, rgba(92, 68, 18, 0.34) 30%, transparent 48%);
     }
     .full-player.banner-expanded .fp-art {
       width: 100%;
@@ -1368,6 +1368,8 @@
 
     function showToast(msg) {
       const t = document.getElementById('toast');
+      if (t.dataset.actionActive === '1' && !t.classList.contains('hidden')) return;
+      t.dataset.actionActive = '0';
       t.textContent = msg;
       t.classList.remove('hidden');
       clearTimeout(t._timer);
@@ -1375,15 +1377,20 @@
     }
     function showActionToast(msg, actionLabel, onAction) {
       const t = document.getElementById('toast');
-      t.innerHTML = `<span style="display:inline-flex;align-items:center;gap:12px;"><span>${escapeHtml(msg)}</span><button id="toastActionBtn" style="background:#fff;color:#050505;border:none;border-radius:99px;padding:4px 12px;font-size:0.78rem;font-weight:800;cursor:pointer;">${escapeHtml(actionLabel)}</button></span>`;
+      t.dataset.actionActive = '1';
+      t.innerHTML = `<span style="display:inline-flex;align-items:center;gap:12px;"><span>${escapeHtml(msg)}</span><button id="toastActionBtn" style="background:#ffd166;color:#050505;border:none;border-radius:99px;padding:5px 13px;font-size:0.8rem;font-weight:800;cursor:pointer;">${escapeHtml(actionLabel)}</button></span>`;
       t.classList.remove('hidden');
       document.getElementById('toastActionBtn').onclick = () => {
         clearTimeout(t._timer);
+        t.dataset.actionActive = '0';
         t.classList.add('hidden');
         onAction();
       };
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.add('hidden'), 4500);
+      t._timer = setTimeout(() => {
+        t.dataset.actionActive = '0';
+        t.classList.add('hidden');
+      }, 6000);
     }
     function escapeHtml(s) {
       return String(s || '').replace(/\uFFFD+/g, '•').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1578,18 +1585,21 @@
       const list = getTrackListBySource(source);
       const t = list[i];
       if (!t) return;
-      const removeBtn = source === 'detail'
+      const isOff = offlineTracks.some((x) => x.id === t.id);
+      const removeFromLibBtn = (source === 'detail' && !activeOfflineGroup)
         ? `<button class="sheet-item" onclick="closeModal(); removeTrackFromActive('${t.id}')">Remove from library</button>`
-        : source === 'offline'
-          ? `<button class="sheet-item" style="color:#ff6b81;" onclick="closeModal(); removeOfflineTrack('${t.id}')">Remove offline copy</button>`
-          : '';
+        : '';
+      const removeOffBtn = (source === 'offline' || activeOfflineGroup || isOff)
+        ? `<button class="sheet-item" style="color:#ff6b81;" onclick="closeModal(); removeOfflineTrack('${t.id}')">Remove from Downloads</button>`
+        : '';
       openModal(`
         <div style="font-weight:700;margin-bottom:8px;">${escapeHtml(t.title)}</div>
         <button class="sheet-item" onclick="closeModal(); playFrom('${source}', ${i})">Play now</button>
         <button class="sheet-item" onclick="closeModal(); openAddToLibraryModal([getTrackListBySource('${source}')[${i}]])">Add to library (without downloading)</button>
-        ${source !== 'offline' ? `<button class="sheet-item" onclick="closeModal(); saveOfflineJob({ playlistTitle: getTrackListBySource('${source}')[${i}].title, tracks: [getTrackListBySource('${source}')[${i}]] })">Save offline in app (no internet needed)</button>` : ''}
+        ${!isOff && source !== 'offline' ? `<button class="sheet-item" onclick="closeModal(); saveOfflineJob({ playlistTitle: getTrackListBySource('${source}')[${i}].title, tracks: [getTrackListBySource('${source}')[${i}]] })">Save offline in app (no internet needed)</button>` : ''}
         <button class="sheet-item" onclick="closeModal(); startJob({ playlistTitle: getTrackListBySource('${source}')[${i}].title, tracks: [getTrackListBySource('${source}')[${i}]], forceFormat: 'unzipped' })">Download MP3 to storage (${appSettings.downloadQuality}k)</button>
-        ${removeBtn}
+        ${removeFromLibBtn}
+        ${removeOffBtn}
       `);
     };
 
@@ -1874,7 +1884,12 @@
                 <div class="song-title">${escapeHtml(g.name)}</div>
                 <div class="song-sub">Downloaded • ${g.tracks.length} song(s)</div>
               </div>
-              <button class="pill-outline" onclick="event.stopPropagation(); playQueueAt(getOfflineGroupTracks('${escapeHtml(g.name).replace(/'/g, "\\'")}'), 0, false)">Play</button>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button class="pill-outline" onclick="event.stopPropagation(); playQueueAt(getOfflineGroupTracks('${escapeHtml(g.name).replace(/'/g, "\\'")}'), 0, false)">Play</button>
+                <button class="icon-btn" title="Delete downloaded playlist" style="color:#ff6b81;" onclick="event.stopPropagation(); deleteOfflineGroup('${escapeHtml(g.name).replace(/'/g, "\\'")}')">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+                </button>
+              </div>
             </div>
           `).join('')}
         `;
@@ -2039,6 +2054,9 @@
         if (!silent) showToast('You\'re offline — cannot sync playlist');
         return;
       }
+      const prevLib = libraries.find((l) => l.id === activeLibId);
+      const offIds = new Set(offlineTracks.map((x) => x.id));
+      const hadLocalOffline = Boolean(prevLib && (prevLib.tracks || []).some((t) => offIds.has(t.id)));
       const btn = document.getElementById('detailSyncBtn');
       btn.textContent = 'Syncing...';
       try {
@@ -2053,7 +2071,7 @@
           showToast(data.addedCount > 0 ? `Synced: ${data.addedCount} new song(s) at top` : 'Playlist up to date');
         }
         if (data.autoDownloadJobId) {
-          trackBackgroundOfflineJob(data.autoDownloadJobId, data.library?.name || 'playlist');
+          handleAutoDownloadResult(data.library || prevLib, data.autoDownloadJobId, hadLocalOffline);
         }
       } catch (err) {
         if (!silent) showToast(err.message);
@@ -2118,11 +2136,16 @@
       const lib = libraries.find((l) => l.id === id);
       if (!lib) return;
       const isLikedAuto = lib.id === 'liked_music' || lib.isAutoLiked;
+      const offlineIds = new Set(offlineTracks.map((t) => t.id));
+      const hasAnyOffline = (lib.tracks || []).some((t) => offlineIds.has(t.id));
+      const isUndownloaded = Boolean(localStorage.getItem('res_undl_' + id));
+      const showUnDownload = hasAnyOffline || (Boolean(lib.offlineDownloaded) && !isUndownloaded);
       openModal(`
         <div style="font-weight:700;margin-bottom:8px;">${escapeHtml(lib.name)}</div>
         <button class="sheet-item" onclick="closeModal(); activeLibId='${id}'; playActiveLibrary()">Play all</button>
         ${!isLikedAuto ? `<button class="sheet-item" onclick="closeModal(); togglePinLibrary('${id}', ${!lib.pinned})">${lib.pinned ? 'Unpin from top' : 'Pin to top'}</button>` : ''}
         ${lib.sourceUrl ? `<button class="sheet-item" onclick="closeModal(); activeLibId='${id}'; syncActiveLibrary(false)">Sync with YouTube now</button>` : ''}
+        ${showUnDownload ? `<button class="sheet-item" style="color:#ff6b81;" onclick="closeModal(); unDownloadLibrary('${id}')">Un-download playlist (remove offline)</button>` : `<button class="sheet-item" onclick="closeModal(); activeLibId='${id}'; saveActiveLibraryOffline()">Save offline in app</button>`}
         <button class="sheet-item" onclick="closeModal(); activeLibId='${id}'; downloadActiveLibrary()">Download library (${appSettings.batchFormat.toUpperCase()})</button>
         ${!isLikedAuto ? `<button class="sheet-item" onclick="closeModal(); activeLibId='${id}'; renameActiveLibrary()">Rename</button>` : ''}
         ${!isLikedAuto ? `<button class="sheet-item" style="color:#ff6b81;" onclick="closeModal(); deleteLibById('${id}')">Delete library</button>` : ''}
@@ -2199,7 +2222,40 @@
       try { localStorage.setItem('res_last_save_lib', JSON.stringify({ id, name, at: Date.now() })); } catch {}
     }
 
+    async function handleAutoDownloadResult(lib, jobId, hadLocalOffline) {
+      if (!jobId) return;
+      const isUndl = Boolean(lib && localStorage.getItem('res_undl_' + lib.id));
+      if (isUndl) {
+        fetch(`/api/jobs/${jobId}/cancel`, { method: 'POST' }).catch(() => {});
+        return;
+      }
+      if (!hadLocalOffline && lib) {
+        fetch(`/api/jobs/${jobId}/cancel`, { method: 'POST' }).catch(() => {});
+        promptRedownloadOrRemove(lib);
+        return;
+      }
+      trackBackgroundOfflineJob(jobId, lib?.name || 'playlist');
+    }
+
+    function promptRedownloadOrRemove(lib) {
+      if (!lib) return;
+      openModal(`
+        <div style="font-weight:800;font-size:1.08rem;margin-bottom:8px;">Re-download "${escapeHtml(lib.name)}"?</div>
+        <div class="song-sub" style="line-height:1.5;margin-bottom:16px;">
+          This playlist was marked for offline downloads before, but currently has no downloaded songs on this device.<br><br>
+          Would you like to download all ${(lib.tracks || []).length} song(s) again, or remove this playlist from Downloads?
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="pill-outline" style="flex:1;padding:11px;border-color:rgba(255,107,129,0.5);color:#ff6b81;" onclick="closeModal(); unDownloadLibrary('${escapeHtml(lib.id)}')">Remove</button>
+          <button class="pill-outline" style="flex:1;padding:11px;background:#fff;color:#050505;border:none;font-weight:800;" onclick="closeModal(); localStorage.removeItem('res_undl_${escapeHtml(lib.id)}'); activeLibId='${escapeHtml(lib.id)}'; saveActiveLibraryOffline()">Download All</button>
+        </div>
+      `);
+    }
+
     async function addTracksToLibraryById(id, name, tracks, showChangeToast = false) {
+      const prevLib = libraries.find((l) => l.id === id);
+      const offIds = new Set(offlineTracks.map((x) => x.id));
+      const hadLocalOffline = Boolean(prevLib && (prevLib.tracks || []).some((t) => offIds.has(t.id)));
       const res = await fetch(`/api/libraries/${id}/tracks`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -2215,7 +2271,7 @@
       }
       await loadLibraries(false);
       if (data.autoDownloadJobId) {
-        trackBackgroundOfflineJob(data.autoDownloadJobId, libName);
+        handleAutoDownloadResult(data.library || prevLib, data.autoDownloadJobId, hadLocalOffline);
       }
     }
 
@@ -2686,12 +2742,53 @@
       const missing = lib.tracks.filter((t) => !offlineIds.has(t.id));
       if (!missing.length) return showToast('All songs in this playlist are already saved offline!');
       saveOfflineJob({ playlistId: lib.id, playlistTitle: lib.name, tracks: missing });
+      localStorage.removeItem('res_undl_' + lib.id);
+    };
+
+    window.unDownloadLibrary = async (id) => {
+      const lib = libraries.find((l) => l.id === id);
+      localStorage.setItem('res_undl_' + id, '1');
+      if (lib) {
+        lib.offlineDownloaded = false;
+        const offIds = new Set(offlineTracks.map((t) => t.id));
+        const toDel = (lib.tracks || []).filter((t) => offIds.has(t.id));
+        for (const t of toDel) {
+          await fetch(`/api/offline/${encodeURIComponent(t.id)}`, { method: 'DELETE' }).catch(() => {});
+        }
+      }
+      await fetch(`/api/libraries/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ offlineDownloaded: false })
+      }).catch(() => {});
+      await loadOfflineTracks();
+      await loadLibraries(false);
+      showToast('Removed playlist from Downloads');
+    };
+
+    window.deleteOfflineGroup = async (groupName) => {
+      if (!confirm(`Delete all downloaded songs in "${groupName}"?`)) return;
+      const tracks = getOfflineGroupTracks(groupName);
+      for (const t of tracks) {
+        await fetch(`/api/offline/${encodeURIComponent(t.id)}`, { method: 'DELETE' }).catch(() => {});
+      }
+      const matchLib = libraries.find((l) => l.name === groupName);
+      if (matchLib) {
+        localStorage.setItem('res_undl_' + matchLib.id, '1');
+        matchLib.offlineDownloaded = false;
+        await fetch(`/api/libraries/${matchLib.id}`, {
+          method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ offlineDownloaded: false })
+        }).catch(() => {});
+      }
+      await loadOfflineTracks();
+      await loadLibraries(false);
+      showToast(`Deleted "${groupName}" from Downloads`);
     };
 
     window.removeOfflineTrack = async (id) => {
       await fetch(`/api/offline/${encodeURIComponent(id)}`, { method: 'DELETE' });
       await loadOfflineTracks();
-      showToast('Removed offline copy');
+      showToast('Removed from Downloads');
     };
 
     async function loadOfflineTracks() {
