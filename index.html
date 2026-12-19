@@ -1134,6 +1134,7 @@
       <div class="chips-row" id="libFilterChips">
         <button class="chip active" data-filter="all">Playlists</button>
         <button class="chip" data-filter="downloads">Downloads</button>
+        <button class="chip" data-filter="history">History</button>
         <button class="chip" data-filter="synced">Live Synced</button>
         <button class="chip" data-filter="local">Custom</button>
       </div>
@@ -1558,6 +1559,7 @@
       if (source === 'home') return homeTracks;
       if (source === 'search') return searchResults;
       if (source === 'offline') return offlineTracks;
+      if (source === 'history') return getPlayHistory();
       if (source === 'detail') {
         if (activeAlbum) return activeAlbum.tracks || [];
         if (activeOfflineGroup) return getOfflineGroupTracks(activeOfflineGroup);
@@ -1926,8 +1928,58 @@
       }
     }
 
+    let lastHistoryRecordedId = '';
+    function isSaveHistoryEnabled() {
+      return localStorage.getItem('res_save_play_history') !== '0';
+    }
+    function getPlayHistory() {
+      try { return JSON.parse(localStorage.getItem('res_play_history') || '[]'); } catch { return []; }
+    }
+    function recordPlayHistory(track) {
+      if (!track || !track.id || !isSaveHistoryEnabled()) return;
+      if (track.id === lastHistoryRecordedId) return;
+      lastHistoryRecordedId = track.id;
+      const list = getPlayHistory().filter((x) => x && x.id !== track.id);
+      list.unshift({
+        id: track.id,
+        title: track.title || 'Unknown',
+        uploader: track.uploader || '',
+        thumbnail: track.thumbnail || '',
+        duration: track.duration || '',
+        playedAt: Date.now()
+      });
+      if (list.length > 100) list.length = 100;
+      try { localStorage.setItem('res_play_history', JSON.stringify(list)); } catch {}
+      if (currentView === 'library' && libFilter === 'history') renderLibraryList();
+    }
+    window.clearPlayHistory = () => {
+      localStorage.removeItem('res_play_history');
+      lastHistoryRecordedId = '';
+      if (currentView === 'library' && libFilter === 'history') renderLibraryList();
+      showToast('Play history cleared');
+    };
+
     function renderLibraryList() {
       const el = document.getElementById('libraryList');
+      if (libFilter === 'history') {
+        const hist = getPlayHistory();
+        if (!hist.length) {
+          el.innerHTML = `<div class="song-sub" style="padding:20px 16px;">${isSaveHistoryEnabled() ? 'No played songs yet. Songs you play will appear here.' : 'Play history saving is turned off in Settings.'}</div>`;
+          return;
+        }
+        el.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:4px 16px 8px;gap:8px;">
+            <span class="song-sub">${hist.length} played song(s)</span>
+            <div style="display:flex;gap:6px;">
+              <button class="pill-outline" onclick="shufflePlay(getPlayHistory(), false)">Shuffle</button>
+              <button class="pill-outline" onclick="playQueueAt(getPlayHistory(), 0, false)">Play all</button>
+              <button class="pill-outline" style="border-color:rgba(255,107,129,0.5);color:#ff6b81;" onclick="clearPlayHistory()">Clear</button>
+            </div>
+          </div>
+          <div class="song-list">${renderSongRows(hist, 'history')}</div>
+        `;
+        return;
+      }
       if (libFilter === 'downloads') {
         if (!offlineTracks.length) {
           el.innerHTML = '<div class="song-sub" style="padding:20px 16px;">No offline songs yet. Tap "Save offline in app" on any song or library to play without internet.</div>';
@@ -2204,7 +2256,7 @@
         <button class="sheet-item" onclick="closeModal(); activeLibId='${id}'; playActiveLibrary()">Play all</button>
         ${!isLikedAuto ? `<button class="sheet-item" onclick="closeModal(); togglePinLibrary('${id}', ${!lib.pinned})">${lib.pinned ? 'Unpin from top' : 'Pin to top'}</button>` : ''}
         ${lib.sourceUrl ? `<button class="sheet-item" onclick="closeModal(); activeLibId='${id}'; syncActiveLibrary(false)">Sync with YouTube now</button>` : ''}
-        ${isDl ? `<button class="sheet-item" style="color:#ffb347;" onclick="closeModal(); undownloadLibrary('${id}')">Un-download (Remove offline songs)</button>` : `<button class="sheet-item" onclick="closeModal(); saveOfflineJob({ playlistId: '${id}', playlistTitle: '${escapeHtml(lib.name).replace(/'/g, "\\'")}', tracks: libraries.find(x=>x.id==='${id}')?.tracks || [] })">Save offline in app</button>`}
+        ${isDl ? `<button class="sheet-item" style="color:#ffb347;" onclick="closeModal(); undownloadLibrary('${id}')">Remove Download</button>` : `<button class="sheet-item" onclick="closeModal(); saveOfflineJob({ playlistId: '${id}', playlistTitle: '${escapeHtml(lib.name).replace(/'/g, "\\'")}', tracks: libraries.find(x=>x.id==='${id}')?.tracks || [] })">Save offline in app</button>`}
         <button class="sheet-item" onclick="closeModal(); activeLibId='${id}'; downloadActiveLibrary()">Download library (${appSettings.batchFormat.toUpperCase()})</button>
         ${!isLikedAuto ? `<button class="sheet-item" onclick="closeModal(); activeLibId='${id}'; renameActiveLibrary()">Rename</button>` : ''}
         ${!isLikedAuto ? `<button class="sheet-item" style="color:#ff6b81;" onclick="closeModal(); deleteLibById('${id}')">Delete library</button>` : ''}
@@ -2430,6 +2482,7 @@
         document.getElementById('miniSub').textContent = loading ? 'Loading...' : ((track.uploader || 'YouTube Music').replace(/\uFFFD+/g, '•'));
         document.getElementById('fpArtist').textContent = (track.uploader || 'YouTube Music').replace(/\uFFFD+/g, '•');
         updateLikeUI(track);
+        if (playing) recordPlayHistory(track);
       }
       setPlayIcons(playing);
       if (!isSeeking && dur > 0) {
@@ -2855,6 +2908,13 @@
             <option value="unzipped" ${appSettings.batchFormat === 'unzipped' ? 'selected' : ''}>Unzipped Individual MP3s</option>
           </select>
         </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:rgba(255,255,255,0.05);border-radius:10px;margin-bottom:14px;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;cursor:pointer;">
+            <input type="checkbox" id="setSaveHistory" ${isSaveHistoryEnabled() ? 'checked' : ''} style="width:17px;height:17px;accent-color:#ff2a5f;" />
+            <span>Save Played Songs History</span>
+          </label>
+          <button class="pill-outline" style="border-color:rgba(255,107,129,0.5);color:#ff6b81;padding:4px 10px;" onclick="clearPlayHistory()">Clear</button>
+        </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;">
           <div style="display:flex;gap:6px;">
             <button class="pill-outline" onclick="closeModal(); startOnboarding(true)">App Tour</button>
@@ -2878,6 +2938,8 @@
         showProRequiredModal('Highest (320kbps) Quality');
         return;
       }
+      const saveHist = document.getElementById('setSaveHistory')?.checked !== false;
+      localStorage.setItem('res_save_play_history', saveHist ? '1' : '0');
       const next = {
         playbackQuality: pq,
         downloadQuality: dq,
