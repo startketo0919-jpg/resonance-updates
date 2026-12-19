@@ -2967,6 +2967,7 @@
         <div style="margin-bottom:12px;">
           <div class="song-sub" style="margin-bottom:6px;">Playback Quality (Streaming)</div>
           <select id="setPlaybackQual" style="width:100%;background:#2a2a2a;color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:8px;padding:10px;">
+            <option value="auto" ${appSettings.playbackQuality === 'auto' ? 'selected' : ''}>Auto (${isProActive() ? 'Highest' : 'Balanced'} + Slow-Net Fallback)</option>
             <option value="highest" ${(isProActive() && appSettings.playbackQuality === 'highest') ? 'selected' : ''}>Highest (320 kbps • ${isProActive() ? 'Pro' : '🔒 Pro'})</option>
             <option value="192" ${(!isProActive() && appSettings.playbackQuality === 'highest') || appSettings.playbackQuality === '192' ? 'selected' : ''}>Balanced (192 kbps • Free)</option>
             <option value="128" ${appSettings.playbackQuality === '128' ? 'selected' : ''}>Data Saver (128 kbps)</option>
@@ -3665,12 +3666,14 @@
           if (plan === 'pro' || hasPro) {
             if (!localStorage.getItem(qualKey)) {
               localStorage.setItem(qualKey, '1');
-              appSettings.playbackQuality = 'highest';
+              if (appSettings.playbackQuality !== 'auto' && appSettings.playbackQuality !== 'highest') {
+                appSettings.playbackQuality = 'auto';
+              }
               appSettings.downloadQuality = '320';
               fetch('/api/settings', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ playbackQuality: 'highest', downloadQuality: '320' })
+                body: JSON.stringify({ playbackQuality: appSettings.playbackQuality, downloadQuality: '320' })
               }).catch(() => {});
             }
           } else {
