@@ -1780,14 +1780,16 @@
     };
 
     function checkClearedDownloadsOnStartup() {
-      if (sessionStorage.getItem('res_reinstall_dl_asked')) return;
+      const uid = authState?.user?.id || 'anon';
+      const askedKey = 'res_reinstall_dl_asked_' + uid;
+      if (localStorage.getItem(askedKey)) return;
       const cleared = libraries.filter((lib) =>
         lib && lib.offlineDownloaded && (lib.tracks || []).length > 0 &&
         localStorage.getItem('res_undownloaded_' + lib.id) !== '1' &&
         !hasAnyOfflineTrack(lib)
       );
       if (!cleared.length) return;
-      sessionStorage.setItem('res_reinstall_dl_asked', '1');
+      localStorage.setItem(askedKey, '1');
       openModal(`
         <div style="font-weight:800;font-size:1.08rem;margin-bottom:6px;">Restore Offline Downloads?</div>
         <div class="song-sub" style="line-height:1.45;margin-bottom:12px;">
@@ -3554,6 +3556,8 @@
     };
 
     window.doLogout = async () => {
+      const uid = authState?.user?.id;
+      if (uid) localStorage.removeItem('res_reinstall_dl_asked_' + uid);
       await fetch('/api/auth/logout', { method: 'POST' });
       authState = { loggedIn: false, user: null, entitlements: { unlockAll: true, plan: 'free' } };
       updateAvatarInitial('R');
