@@ -3881,10 +3881,13 @@
           authState = await ar.json();
         }
       } catch {}
-      if (requiresAuth && !authState.loggedIn) {
+      if (requiresAuth && (!authState.loggedIn || authState?.entitlements?.isBanned)) {
+        const wasBanned = Boolean(authState?.entitlements?.isBanned);
+        if (wasBanned) await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
         updateAvatarInitial('R');
         setAuthMode('login');
         document.getElementById('authOverlay').classList.remove('hidden');
+        if (wasBanned) showToast('Your account has been suspended.');
       } else {
         updateAvatarInitial(authState?.user?.fullName || authState?.user?.email || appSettings.userName || 'R');
         if (requiresAuth) fetch('/api/auth/sync', { method: 'POST' }).then(async () => { await loadOfflineTracks(); await loadLibraries(false); checkClearedDownloadsOnStartup(); checkInAppNotifications(); setTimeout(() => checkAppUpdates(false), 1800); }).catch(() => {});
