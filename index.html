@@ -1338,7 +1338,7 @@
     let searchResults = [];
     let libraries = [];
     let offlineTracks = [];
-    let appSettings = { playbackQuality: 'highest', downloadQuality: '320', batchFormat: 'zip' };
+    let appSettings = { playbackQuality: 'highest', downloadQuality: '320', batchFormat: 'zip', crossfadeEnabled: true, crossfadeSeconds: 5 };
     let activeLibId = null;
     let libFilter = 'all';
     let playQueue = [];
@@ -3007,6 +3007,23 @@
       } catch {}
     }
 
+    async function ensureDefaultProCrossfade() {
+      if (!isProActive()) return;
+      if (localStorage.getItem('res_crossfade_user_set') === '1') return;
+      if (localStorage.getItem('res_pro_crossfade_default_v1') === '1') return;
+      localStorage.setItem('res_pro_crossfade_default_v1', '1');
+      appSettings.crossfadeEnabled = true;
+      appSettings.crossfadeSeconds = 5;
+      try {
+        const res = await fetch('/api/settings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ crossfadeEnabled: true, crossfadeSeconds: 5 }),
+        });
+        if (res.ok) appSettings = { ...appSettings, ...(await res.json()) };
+      } catch {}
+    }
+
     window.openSettingsSheet = () => {
       const u = authState?.user;
       const ent = authState?.entitlements;
@@ -3096,6 +3113,7 @@
       localStorage.setItem('res_save_play_history', saveHist ? '1' : '0');
       const cfEnabled = isProActive() && Boolean(document.getElementById('setCrossfade')?.checked);
       const cfSeconds = Number(document.getElementById('setCrossfadeSec')?.value) || 5;
+      if (isProActive()) localStorage.setItem('res_crossfade_user_set', '1');
       const next = {
         playbackQuality: pq,
         downloadQuality: dq,
@@ -3747,10 +3765,19 @@
                 appSettings.playbackQuality = 'auto';
               }
               appSettings.downloadQuality = '320';
+              if (localStorage.getItem('res_crossfade_user_set') !== '1') {
+                appSettings.crossfadeEnabled = true;
+                appSettings.crossfadeSeconds = 5;
+                localStorage.setItem('res_pro_crossfade_default_v1', '1');
+              }
               fetch('/api/settings', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ playbackQuality: appSettings.playbackQuality, downloadQuality: '320' })
+                body: JSON.stringify({
+                  playbackQuality: appSettings.playbackQuality,
+                  downloadQuality: '320',
+                  ...(localStorage.getItem('res_crossfade_user_set') !== '1' ? { crossfadeEnabled: true, crossfadeSeconds: 5 } : {}),
+                })
               }).catch(() => {});
             }
           } else {
@@ -3903,6 +3930,7 @@
         document.getElementById('authOverlay').classList.remove('hidden');
         if (wasBanned) showToast('Your account has been suspended.');
       } else {
+        await ensureDefaultProCrossfade();
         updateAvatarInitial(authState?.user?.fullName || authState?.user?.email || appSettings.userName || 'R');
         if (requiresAuth) fetch('/api/auth/sync', { method: 'POST' }).then(async () => { await loadOfflineTracks(); await loadLibraries(false); checkClearedDownloadsOnStartup(); checkInAppNotifications(); setTimeout(() => checkAppUpdates(false), 1800); }).catch(() => {});
         loadHome('');
