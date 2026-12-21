@@ -3052,6 +3052,16 @@
             <option value="unzipped" ${appSettings.batchFormat === 'unzipped' ? 'selected' : ''}>Unzipped Individual MP3s</option>
           </select>
         </div>
+        <div style="padding:10px 12px;background:rgba(255,255,255,0.05);border-radius:10px;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;cursor:pointer;">
+              <input type="checkbox" id="setCrossfade" ${(isProActive() && appSettings.crossfadeEnabled) ? 'checked' : ''} onchange="if(this.checked && !isProActive()){this.checked=false;showProRequiredModal('CrossFade');}" style="width:17px;height:17px;accent-color:#ff2a5f;" />
+              <span>CrossFade <span style="font-size:0.72rem;color:#ffb347;font-weight:700;">${isProActive() ? '• Pro' : '• 🔒 Pro'}</span></span>
+            </label>
+            <span id="setCrossfadeVal" style="font-size:0.8rem;color:#aaa;font-weight:700;">${appSettings.crossfadeSeconds || 5}s</span>
+          </div>
+          <input id="setCrossfadeSec" type="range" min="2" max="12" value="${appSettings.crossfadeSeconds || 5}" oninput="document.getElementById('setCrossfadeVal').textContent=this.value+'s'" style="width:100%;margin-top:8px;accent-color:#ff2a5f;" />
+        </div>
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:rgba(255,255,255,0.05);border-radius:10px;margin-bottom:14px;">
           <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;cursor:pointer;">
             <input type="checkbox" id="setSaveHistory" ${isSaveHistoryEnabled() ? 'checked' : ''} style="width:17px;height:17px;accent-color:#ff2a5f;" />
@@ -3084,10 +3094,14 @@
       }
       const saveHist = document.getElementById('setSaveHistory')?.checked !== false;
       localStorage.setItem('res_save_play_history', saveHist ? '1' : '0');
+      const cfEnabled = isProActive() && Boolean(document.getElementById('setCrossfade')?.checked);
+      const cfSeconds = Number(document.getElementById('setCrossfadeSec')?.value) || 5;
       const next = {
         playbackQuality: pq,
         downloadQuality: dq,
         batchFormat: document.getElementById('setBatchFmt').value,
+        crossfadeEnabled: cfEnabled,
+        crossfadeSeconds: cfSeconds,
       };
       closeModal();
       const res = await fetch('/api/settings', {
