@@ -764,72 +764,97 @@
       font-weight: 600;
       cursor: pointer;
     }
-    #fpLyricsView {
-      position: relative;
+    .fp-lyrics-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 50vh;
+      z-index: 165;
+      border-radius: 22px 22px 0 0;
       overflow: hidden;
-      padding: 0 16px calc(14px + var(--safe-bottom));
-      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #141216;
+      box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.72);
+      transform: translateY(105%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.34s ease, opacity 0.24s ease;
+    }
+    .fp-lyrics-sheet.open-half {
+      height: 50vh;
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .fp-lyrics-sheet.open-full {
+      height: calc(100vh - var(--safe-top) - 54px);
+      border-radius: 20px 20px 0 0;
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
     }
     .fp-lyrics-bg {
-      position: fixed;
+      position: absolute;
       inset: 0;
       z-index: 0;
       background-size: cover;
       background-position: center;
-      filter: blur(54px) saturate(1.7) brightness(0.28);
+      filter: blur(44px) saturate(1.8) brightness(0.45);
       transform: scale(1.25);
       pointer-events: none;
-      transition: background-image 0.5s ease;
+      transition: background-image 0.45s ease;
     }
     .fp-lyrics-bg::after {
       content: '';
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(10,8,12,0.55) 0%, rgba(10,8,12,0.35) 50%, rgba(8,6,10,0.82) 100%);
+      background: linear-gradient(180deg, rgba(14,16,20,0.42) 0%, rgba(12,14,18,0.28) 50%, rgba(10,12,16,0.72) 100%);
+    }
+    .fp-lyrics-handle-bar {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 14px 6px;
+      cursor: grab;
+      touch-action: none;
+    }
+    .fp-lyrics-grabber {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.38);
+      margin-bottom: 6px;
     }
     .fp-lyrics-header {
       position: relative;
       z-index: 2;
+      width: 100%;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 10px 6px 12px;
+      gap: 10px;
+      padding: 2px 4px 8px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     .fp-lyrics-track-meta {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
       min-width: 0;
       flex: 1;
     }
     .fp-lyrics-thumb {
-      width: 42px;
-      height: 42px;
+      width: 38px;
+      height: 38px;
       border-radius: 8px;
       object-fit: cover;
       background: #222;
       flex-shrink: 0;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
-    }
-    .fp-sync-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      color: rgba(255, 255, 255, 0.78);
-      margin-left: 6px;
-      vertical-align: middle;
-    }
-    .fp-sync-badge.live {
-      background: rgba(255, 0, 51, 0.22);
-      color: #ff6b81;
-      border: 1px solid rgba(255, 0, 51, 0.38);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
     }
     .fp-lyrics-body {
       position: relative;
@@ -837,38 +862,39 @@
       flex: 1;
       overflow-y: auto;
       overscroll-behavior-y: contain;
-      padding: 24vh 10px 32vh;
+      padding: 18vh 14px 24vh;
       scroll-behavior: smooth;
       text-align: center;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, #000 12%, #000 88%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 89%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 89%, transparent 100%);
     }
     .fp-lyrics-line {
-      font-size: 1.42rem;
+      font-size: 1.38rem;
       font-weight: 800;
-      line-height: 1.48;
+      line-height: 1.46;
       letter-spacing: -0.01em;
-      color: rgba(255, 255, 255, 0.32);
-      padding: 12px 14px;
-      margin: 4px auto;
-      max-width: 92%;
+      color: rgba(255, 255, 255, 0.36);
+      padding: 11px 14px;
+      margin: 3px auto;
+      max-width: 94%;
       border-radius: 14px;
       text-align: center;
       transform: scale(0.95);
-      transition: color 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), text-shadow 0.28s ease, opacity 0.28s ease;
+      will-change: transform, color;
+      transition: color 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), text-shadow 0.32s ease;
       cursor: pointer;
     }
     .fp-lyrics-line.past {
-      color: rgba(255, 255, 255, 0.44);
+      color: rgba(255, 255, 255, 0.48);
       transform: scale(0.96);
     }
     .fp-lyrics-line.active {
       color: #ffffff;
       transform: scale(1.06);
-      text-shadow: 0 4px 24px rgba(255, 255, 255, 0.36);
+      text-shadow: 0 4px 22px rgba(255, 255, 255, 0.38);
     }
     .fp-lyrics-plain {
-      font-size: 1.16rem;
+      font-size: 1.14rem;
       font-weight: 600;
       line-height: 1.68;
       color: rgba(255, 255, 255, 0.9);
@@ -876,8 +902,8 @@
       text-align: center;
     }
     .fp-lyrics-source {
-      margin-top: 24px;
-      font-size: 0.74rem;
+      margin-top: 22px;
+      font-size: 0.72rem;
       color: rgba(255, 255, 255, 0.48);
       text-align: center;
     }
@@ -887,7 +913,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 10px 8px 4px;
+      padding: 8px 14px calc(10px + var(--safe-bottom));
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
     .fp-lyrics-prog-wrap {
@@ -1580,22 +1606,22 @@
       </button>
     </div>
 
-    <div id="fpLyricsView" class="fp-main hidden" style="justify-content:flex-start;">
+    <div id="fpLyricsView" class="fp-lyrics-sheet">
       <div id="fpLyricsBg" class="fp-lyrics-bg"></div>
-      <div id="fpLyricsHeader" class="fp-lyrics-header">
-        <div class="fp-lyrics-track-meta">
-          <img id="fpLyricsThumb" class="fp-lyrics-thumb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" />
-          <div style="min-width:0;flex:1;">
-            <div style="display:flex;align-items:center;">
-              <span id="fpLyricsTitle" style="font-weight:700;font-size:0.96rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Lyrics</span>
-              <span id="fpLyricsSyncBadge" class="fp-sync-badge">Lyrics</span>
+      <div id="fpLyricsHeader" class="fp-lyrics-handle-bar">
+        <div class="fp-lyrics-grabber"></div>
+        <div class="fp-lyrics-header">
+          <div class="fp-lyrics-track-meta">
+            <img id="fpLyricsThumb" class="fp-lyrics-thumb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="" />
+            <div style="min-width:0;flex:1;">
+              <div id="fpLyricsTitle" style="font-weight:700;font-size:0.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Lyrics</div>
+              <div id="fpLyricsSub" class="song-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Loading...</div>
             </div>
-            <div id="fpLyricsSub" class="song-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Loading...</div>
           </div>
+          <button class="icon-btn" onclick="closeLyricsSheet()" title="Close lyrics">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
+          </button>
         </div>
-        <button class="icon-btn" onclick="setPlayerTab('song')" title="Back to song">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
-        </button>
       </div>
       <div id="fpLyricsBody" class="fp-lyrics-body">
         <div class="empty">Swipe up while a song is playing to load lyrics.</div>
@@ -2340,7 +2366,7 @@
           return;
         }
         if (axis === 'y' && dy < -55) {
-          setPlayerTab('lyrics');
+          openLyricsSheet('half');
           setTimeout(() => { bannerSwiped = false; }, 350);
           return;
         }
@@ -2352,7 +2378,7 @@
 
     (() => {
       const songView = document.getElementById('fpSongView');
-      const lyricsView = document.getElementById('fpLyricsView');
+      const lyricsHeader = document.getElementById('fpLyricsHeader');
       if (songView) {
         let sx = 0, sy = 0, dx = 0, dy = 0, active = false;
         songView.addEventListener('touchstart', (e) => {
@@ -2370,12 +2396,11 @@
           if (!active) return;
           active = false;
           if (Math.abs(dy) > Math.abs(dx)) {
-            if (dy < -65) setPlayerTab('lyrics');
+            if (dy < -55) openLyricsSheet('half');
             else if (dy > 85) fullPlayer.classList.add('collapsed');
           }
         });
       }
-      const lyricsHeader = document.getElementById('fpLyricsHeader');
       if (lyricsHeader) {
         let sy = 0, dy = 0, active = false;
         lyricsHeader.addEventListener('touchstart', (e) => {
@@ -2390,7 +2415,9 @@
         lyricsHeader.addEventListener('touchend', () => {
           if (!active) return;
           active = false;
-          if (dy > 65) setPlayerTab('song');
+          if (dy < -45 && lyricsSheetMode === 'half') openLyricsSheet('full');
+          else if (dy > 45 && lyricsSheetMode === 'full') openLyricsSheet('half');
+          else if (dy > 45 && lyricsSheetMode === 'half') closeLyricsSheet();
         });
       }
     })();
@@ -2933,22 +2960,51 @@
         }, 4200);
       }
     });
-    document.getElementById('collapsePlayerBtn').addEventListener('click', () => fullPlayer.classList.add('collapsed'));
+    document.getElementById('collapsePlayerBtn').addEventListener('click', () => {
+      closeLyricsSheet();
+      fullPlayer.classList.add('collapsed');
+    });
     let activePlayerTab = 'song';
+    let lyricsSheetMode = 'closed'; // 'closed' | 'half' | 'full'
+
+    window.openLyricsSheet = (mode = 'half') => {
+      const sheet = document.getElementById('fpLyricsView');
+      if (!sheet) return;
+      lyricsSheetMode = mode;
+      activePlayerTab = 'lyrics';
+      sheet.classList.toggle('open-half', mode === 'half');
+      sheet.classList.toggle('open-full', mode === 'full');
+      document.getElementById('fpTabSong').classList.remove('active');
+      document.getElementById('fpTabLyrics').classList.add('active');
+      document.getElementById('fpTabQueue').classList.remove('active');
+      loadLyricsForCurrentTrack();
+      startLyricsSyncLoop();
+    };
+
+    window.closeLyricsSheet = () => {
+      const sheet = document.getElementById('fpLyricsView');
+      lyricsSheetMode = 'closed';
+      if (sheet) sheet.classList.remove('open-half', 'open-full');
+      stopLyricsSyncLoop();
+      if (activePlayerTab === 'lyrics') {
+        activePlayerTab = 'song';
+        document.getElementById('fpTabSong').classList.add('active');
+        document.getElementById('fpTabLyrics').classList.remove('active');
+      }
+    };
+
     window.setPlayerTab = (tab) => {
+      if (tab === 'lyrics') {
+        openLyricsSheet(lyricsSheetMode === 'closed' ? 'half' : lyricsSheetMode);
+        return;
+      }
+      closeLyricsSheet();
       activePlayerTab = tab;
       document.getElementById('fpTabSong').classList.toggle('active', tab === 'song');
-      document.getElementById('fpTabLyrics').classList.toggle('active', tab === 'lyrics');
+      document.getElementById('fpTabLyrics').classList.remove('active');
       document.getElementById('fpTabQueue').classList.toggle('active', tab === 'queue');
       document.getElementById('fpSongView').classList.toggle('hidden', tab !== 'song');
-      document.getElementById('fpLyricsView').classList.toggle('hidden', tab !== 'lyrics');
       document.getElementById('fpQueueView').classList.toggle('hidden', tab !== 'queue');
-      if (tab === 'lyrics') {
-        loadLyricsForCurrentTrack();
-        startLyricsSyncLoop();
-      } else {
-        stopLyricsSyncLoop();
-      }
     };
     document.getElementById('fpTabSong').addEventListener('click', () => setPlayerTab('song'));
     document.getElementById('fpTabLyrics').addEventListener('click', () => setPlayerTab('lyrics'));
@@ -2963,6 +3019,8 @@
     let lastKnownDurSec = 0;
     let lastKnownPosAt = 0;
     let lastKnownPlaying = false;
+    let smoothPosMs = 0;
+    let seekLockUntil = 0;
     let lyricsSyncTimer = null;
 
     window.switchToAutoQuality = async () => {
@@ -2989,7 +3047,6 @@
       const subEl = document.getElementById('fpLyricsSub');
       const thumbEl = document.getElementById('fpLyricsThumb');
       const bgEl = document.getElementById('fpLyricsBg');
-      const badgeEl = document.getElementById('fpLyricsSyncBadge');
       if (!track) {
         body.innerHTML = '<div class="empty">Play a song to view lyrics.</div>';
         return;
@@ -2999,10 +3056,6 @@
       if (bgEl) bgEl.style.backgroundImage = `url("${hdThumb.replace(/"/g, '\\"')}")`;
       titleEl.textContent = (track.title || 'Lyrics').replace(/\uFFFD+/g, '•');
       subEl.textContent = (track.uploader || 'YouTube Music').replace(/\uFFFD+/g, '•');
-      if (badgeEl) {
-        badgeEl.className = 'fp-sync-badge';
-        badgeEl.textContent = 'Lyrics';
-      }
       const key = track.id || `${track.title}|${track.uploader}`;
       if (lyricsMemCache[key]) {
         currentLyricsData = lyricsMemCache[key];
@@ -3028,36 +3081,22 @@
     function renderLyricsBody() {
       const body = document.getElementById('fpLyricsBody');
       const subEl = document.getElementById('fpLyricsSub');
-      const badgeEl = document.getElementById('fpLyricsSyncBadge');
       const data = currentLyricsData;
       if (!data || !data.lines || !data.lines.length) {
-        if (badgeEl) {
-          badgeEl.className = 'fp-sync-badge';
-          badgeEl.textContent = 'Unavailable';
-        }
         body.innerHTML = `<div class="empty">${escapeHtml(data?.error || 'Lyrics not available for this track.')}</div>`;
         return;
       }
       activeLyricIdx = -1;
+      subEl.textContent = `${(playQueue[playIndex]?.uploader || 'YouTube Music').replace(/\uFFFD+/g, '•')} • ${data.source || 'YouTube Music'}`;
       if (data.synced) {
-        if (badgeEl) {
-          badgeEl.className = 'fp-sync-badge live';
-          badgeEl.textContent = '● Synced';
-        }
-        subEl.textContent = `${(playQueue[playIndex]?.uploader || 'YouTube Music').replace(/\uFFFD+/g, '•')} • ${data.source || 'YouTube Music'}`;
         body.innerHTML = data.lines.map((l, idx) => `
           <div class="fp-lyrics-line" data-lidx="${idx}" onclick="seekToLyricLine(${idx})">${escapeHtml(l.text)}</div>
         `).join('') + `<div class="fp-lyrics-source">Tap any line to jump • ${escapeHtml(data.source || 'YouTube Music')}</div>`;
         updateLyricsHighlight(true);
       } else {
-        if (badgeEl) {
-          badgeEl.className = 'fp-sync-badge';
-          badgeEl.textContent = 'Lyrics';
-        }
-        subEl.textContent = `${(playQueue[playIndex]?.uploader || 'YouTube Music').replace(/\uFFFD+/g, '•')} • ${data.source || 'YouTube Music'}`;
         body.innerHTML = data.lines.map((l) => `
           <div class="fp-lyrics-plain">${escapeHtml(l.text)}</div>
-        `).join('') + `<div class="fp-lyrics-source">Unsynced lyrics • ${escapeHtml(data.source || 'YouTube Music')}</div>`;
+        `).join('') + `<div class="fp-lyrics-source">${escapeHtml(data.source || 'YouTube Music')}</div>`;
       }
     }
 
@@ -3065,44 +3104,70 @@
       const line = currentLyricsData?.lines?.[idx];
       if (!line || line.timeMs < 0) return;
       const sec = Math.floor(line.timeMs / 1000);
+      seekLockUntil = Date.now() + 1400;
+      smoothPosMs = line.timeMs;
+      lastKnownPosSec = sec;
+      lastKnownPosAt = Date.now();
+      updateLyricsHighlight(true);
       if (isNativePlayer) {
         await fetch('/api/player/seek', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ seconds: sec }),
+          body: JSON.stringify({ position: sec }),
         });
       } else if (audioEl.src) {
         audioEl.currentTime = sec;
       }
-      lastKnownPosSec = sec;
-      lastKnownPosAt = Date.now();
-      updateLyricsHighlight(true);
     };
 
     function getInterpolatedPosMs() {
       if (!isNativePlayer && audioEl.src) return (audioEl.currentTime || 0) * 1000;
-      const elapsed = lastKnownPlaying ? Math.max(0, Date.now() - lastKnownPosAt) : 0;
-      return lastKnownPosSec * 1000 + Math.min(elapsed, 1500);
+      if (lastKnownPlaying && lastKnownPosAt > 0) {
+        const now = Date.now();
+        const dt = now - lastKnownPosAt;
+        lastKnownPosAt = now;
+        smoothPosMs = Math.min(smoothPosMs + dt, (lastKnownPosSec + 1) * 1000 + 250);
+      }
+      return smoothPosMs;
     }
 
     function updateLyricsHighlight(forceScroll = false) {
-      if (activePlayerTab !== 'lyrics' || !currentLyricsData?.synced || !currentLyricsData.lines?.length) return;
+      if (lyricsSheetMode === 'closed' || !currentLyricsData?.synced || !currentLyricsData.lines?.length) return;
       const curMs = getInterpolatedPosMs();
       const lines = currentLyricsData.lines;
       let nextIdx = -1;
       for (let i = 0; i < lines.length; i++) {
-        if (lines[i].timeMs <= curMs + 250) nextIdx = i;
+        if (lines[i].timeMs <= curMs + 180) nextIdx = i;
         else break;
       }
       if (nextIdx === activeLyricIdx && !forceScroll) return;
+      const prevIdx = activeLyricIdx;
       activeLyricIdx = nextIdx;
-      const els = document.querySelectorAll('#fpLyricsBody .fp-lyrics-line');
-      els.forEach((el, i) => {
-        el.classList.toggle('active', i === activeLyricIdx);
-        el.classList.toggle('past', activeLyricIdx >= 0 && i < activeLyricIdx);
-      });
-      if (activeLyricIdx >= 0 && els[activeLyricIdx]) {
-        els[activeLyricIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const body = document.getElementById('fpLyricsBody');
+      if (!body) return;
+      if (prevIdx >= 0 && prevIdx !== activeLyricIdx) {
+        const prevEl = body.querySelector(`[data-lidx="${prevIdx}"]`);
+        if (prevEl) {
+          prevEl.classList.remove('active');
+          if (prevIdx < activeLyricIdx) prevEl.classList.add('past');
+          else prevEl.classList.remove('past');
+        }
+      }
+      if (forceScroll) {
+        body.querySelectorAll('.fp-lyrics-line').forEach((el, i) => {
+          el.classList.toggle('active', i === activeLyricIdx);
+          el.classList.toggle('past', activeLyricIdx >= 0 && i < activeLyricIdx);
+        });
+      } else if (activeLyricIdx >= 0) {
+        const curEl = body.querySelector(`[data-lidx="${activeLyricIdx}"]`);
+        if (curEl) {
+          curEl.classList.remove('past');
+          curEl.classList.add('active');
+        }
+      }
+      if (activeLyricIdx >= 0) {
+        const targetEl = body.querySelector(`[data-lidx="${activeLyricIdx}"]`);
+        targetEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }
 
@@ -3162,9 +3227,15 @@
         loadingStartedAt = 0;
         document.getElementById('fpSlowQualityBanner')?.classList.add('hidden');
       }
-      lastKnownPosSec = pos || 0;
+      const newPosSec = pos || 0;
+      if (Date.now() >= seekLockUntil) {
+        if (newPosSec !== lastKnownPosSec || Math.abs(newPosSec * 1000 - smoothPosMs) > 1500) {
+          smoothPosMs = Math.max(newPosSec * 1000, newPosSec === lastKnownPosSec ? smoothPosMs : newPosSec * 1000);
+        }
+        lastKnownPosSec = newPosSec;
+        lastKnownPosAt = Date.now();
+      }
       lastKnownDurSec = dur || 0;
-      lastKnownPosAt = Date.now();
       lastKnownPlaying = Boolean(playing);
       if (dur > 0) {
         const fill = document.getElementById('fpLyricsProgFill');
