@@ -557,19 +557,19 @@
       transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .full-player.banner-expanded.lyrics-half .fp-art-wrap {
-      height: 31vh;
+      height: 36vh;
     }
     .full-player.banner-expanded.lyrics-half #fpSongView {
-      padding: 15vh 20px 45vh;
+      padding: 20vh 20px 46vh;
     }
     .full-player.banner-expanded.lyrics-half .fp-pills {
-      margin: 8px 0 6px;
+      display: none;
     }
     .full-player.banner-expanded.lyrics-half .fp-seek {
-      margin-top: 4px;
+      margin-top: 6px;
     }
     .full-player.banner-expanded.lyrics-half .fp-controls {
-      margin: 8px 0 2px;
+      margin: 10px 0 4px;
     }
     .full-player.banner-expanded.lyrics-half .fp-play-big {
       width: 56px;
@@ -813,8 +813,9 @@
       position: fixed;
       left: 0;
       right: 0;
+      top: 0;
       bottom: 0;
-      height: 43vh;
+      height: 100vh;
       z-index: 165;
       border-radius: 20px 20px 0 0;
       overflow: hidden;
@@ -822,22 +823,21 @@
       flex-direction: column;
       background: #141216;
       box-shadow: 0 -14px 44px rgba(0, 0, 0, 0.72);
-      transform: translateY(105%);
+      transform: translate3d(0, 105vh, 0);
       opacity: 0;
       pointer-events: none;
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.34s ease, opacity 0.24s ease;
+      will-change: transform, opacity;
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
     }
     .fp-lyrics-sheet.open-half {
-      height: 43vh;
-      transform: translateY(0);
+      transform: translate3d(0, 56vh, 0);
       opacity: 1;
       pointer-events: auto;
     }
     .fp-lyrics-sheet.open-full {
-      height: 100vh;
+      transform: translate3d(0, 0, 0);
       border-radius: 0;
-      padding-top: var(--safe-top);
-      transform: translateY(0);
+      padding-top: max(36px, calc(16px + var(--safe-top)));
       opacity: 1;
       pointer-events: auto;
     }
@@ -3057,9 +3057,13 @@
     let activePlayerTab = 'song';
     let lyricsSheetMode = 'closed'; // 'closed' | 'half' | 'full'
 
+    let currentLyricsTrackId = '';
+
     window.openLyricsSheet = (mode = 'half') => {
       const sheet = document.getElementById('fpLyricsView');
       if (!sheet) return;
+      const trackId = playQueue[playIndex]?.id || '';
+      const needLoad = !currentLyricsData || currentLyricsTrackId !== trackId;
       lyricsSheetMode = mode;
       activePlayerTab = 'lyrics';
       fullPlayer.classList.toggle('lyrics-half', mode === 'half');
@@ -3069,7 +3073,12 @@
       document.getElementById('fpTabSong').classList.remove('active');
       document.getElementById('fpTabLyrics').classList.add('active');
       document.getElementById('fpTabQueue').classList.remove('active');
-      loadLyricsForCurrentTrack();
+      if (needLoad) {
+        currentLyricsTrackId = trackId;
+        loadLyricsForCurrentTrack();
+      } else {
+        setTimeout(() => updateLyricsHighlight(true), 60);
+      }
       startLyricsSyncLoop();
     };
 
@@ -3260,7 +3269,11 @@
       }
       if (activeLyricIdx >= 0) {
         const targetEl = body.querySelector(`[data-lidx="${activeLyricIdx}"]`);
-        targetEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (targetEl) {
+          const visH = lyricsSheetMode === 'half' ? Math.max(180, window.innerHeight * 0.36) : body.clientHeight;
+          const targetTop = Math.max(0, targetEl.offsetTop - visH / 2 + targetEl.offsetHeight / 2);
+          body.scrollTo({ top: targetTop, behavior: 'smooth' });
+        }
       }
     }
 
