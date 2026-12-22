@@ -914,11 +914,14 @@
       flex: 1;
       overflow-y: auto;
       overscroll-behavior-y: contain;
-      padding: 14px 18px 26vh;
+      padding: 36vh 18px 52vh;
       scroll-behavior: smooth;
       text-align: left;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 88%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 88%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 10%, #000 90%, transparent 100%);
+    }
+    .fp-lyrics-sheet.open-half .fp-lyrics-body {
+      padding: 14vh 18px 66vh;
     }
     .fp-lyrics-line {
       font-size: 1.28rem;
@@ -3266,7 +3269,7 @@
       if (activeLyricIdx >= 0) {
         const targetEl = body.querySelector(`[data-lidx="${activeLyricIdx}"]`);
         if (targetEl) {
-          const visH = lyricsSheetMode === 'half' ? Math.max(180, window.innerHeight * 0.36) : body.clientHeight;
+          const visH = lyricsSheetMode === 'half' ? Math.max(180, window.innerHeight * 0.40) : body.clientHeight;
           const targetTop = Math.max(0, targetEl.offsetTop - visH / 2 + targetEl.offsetHeight / 2);
           body.scrollTo({ top: targetTop, behavior: 'smooth' });
         }
