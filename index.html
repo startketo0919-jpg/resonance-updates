@@ -1591,10 +1591,6 @@
       </div>
       <h2 id="fpTitle" class="fp-title">Nothing playing</h2>
       <p id="fpArtist" class="fp-artist" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:12px;">Select a song to play</p>
-      <div id="fpLoadingPill" class="fp-loading-pill hidden">
-        <span class="fp-load-dot"></span>
-        <span>Loading audio...</span>
-      </div>
 
       <div class="fp-pills">
         <div class="fp-like-pill">
@@ -3326,7 +3322,6 @@
       const isCurrentlyLoading = Boolean(loading && !playing);
       document.getElementById('fpPlayBtn')?.classList.toggle('is-loading', isCurrentlyLoading);
       document.getElementById('miniPlayBtn')?.classList.toggle('is-loading', isCurrentlyLoading);
-      document.getElementById('fpLoadingPill')?.classList.toggle('hidden', !isCurrentlyLoading);
       if (isCurrentlyLoading) {
         if (!loadingStartedAt) loadingStartedAt = Date.now();
         const showSlowAuto = (Date.now() - loadingStartedAt >= 6000) && appSettings.playbackQuality === 'highest';
