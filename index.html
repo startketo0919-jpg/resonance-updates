@@ -533,8 +533,9 @@
     }
     .full-player.banner-expanded #fpSongView {
       position: static;
-      justify-content: flex-start;
-      padding: 35vh 20px calc(18px + var(--safe-bottom));
+      justify-content: flex-end;
+      padding: 46vh 20px calc(14px + var(--safe-bottom));
+      transition: padding 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .full-player.banner-expanded #fpQueueView {
       padding: 14px 12px calc(20px + var(--safe-bottom));
@@ -549,10 +550,30 @@
       left: 0;
       right: 0;
       width: 100%;
-      height: 47vh;
+      height: 58vh;
       margin: 0;
       z-index: 1;
       overflow: hidden;
+      transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .full-player.banner-expanded.lyrics-half .fp-art-wrap {
+      height: 31vh;
+    }
+    .full-player.banner-expanded.lyrics-half #fpSongView {
+      padding: 15vh 20px 45vh;
+    }
+    .full-player.banner-expanded.lyrics-half .fp-pills {
+      margin: 8px 0 6px;
+    }
+    .full-player.banner-expanded.lyrics-half .fp-seek {
+      margin-top: 4px;
+    }
+    .full-player.banner-expanded.lyrics-half .fp-controls {
+      margin: 8px 0 2px;
+    }
+    .full-player.banner-expanded.lyrics-half .fp-play-big {
+      width: 56px;
+      height: 56px;
     }
     .full-player.banner-expanded .fp-art-wrap::after {
       content: '';
@@ -768,7 +789,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 10px 0 8px;
+      padding: 8px 0 4px;
       margin: 2px auto 0;
       width: 100%;
       cursor: pointer;
@@ -786,9 +807,9 @@
       left: 0;
       right: 0;
       bottom: 0;
-      height: 41vh;
+      height: 43vh;
       z-index: 165;
-      border-radius: 22px 22px 0 0;
+      border-radius: 20px 20px 0 0;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -800,17 +821,24 @@
       transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.34s ease, opacity 0.24s ease;
     }
     .fp-lyrics-sheet.open-half {
-      height: 41vh;
+      height: 43vh;
       transform: translateY(0);
       opacity: 1;
       pointer-events: auto;
     }
     .fp-lyrics-sheet.open-full {
-      height: calc(100vh - var(--safe-top) - 54px);
-      border-radius: 20px 20px 0 0;
+      height: 100vh;
+      border-radius: 0;
+      padding-top: var(--safe-top);
       transform: translateY(0);
       opacity: 1;
       pointer-events: auto;
+    }
+    .fp-lyrics-sheet.open-half .fp-lyrics-header {
+      display: none;
+    }
+    .fp-lyrics-sheet.open-full .fp-lyrics-header {
+      display: flex;
     }
     .fp-lyrics-bg {
       position: absolute;
@@ -818,7 +846,7 @@
       z-index: 0;
       background-size: cover;
       background-position: center;
-      filter: blur(44px) saturate(1.8) brightness(0.45);
+      filter: blur(44px) saturate(1.8) brightness(0.42);
       transform: scale(1.25);
       pointer-events: none;
       transition: background-image 0.45s ease;
@@ -835,7 +863,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 10px 14px 6px;
+      padding: 10px 14px 4px;
       cursor: grab;
       touch-action: none;
     }
@@ -854,7 +882,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 2px 4px 8px;
+      padding: 2px 4px 10px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     .fp-lyrics-track-meta {
@@ -865,9 +893,9 @@
       flex: 1;
     }
     .fp-lyrics-thumb {
-      width: 38px;
-      height: 38px;
-      border-radius: 8px;
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
       object-fit: cover;
       background: #222;
       flex-shrink: 0;
@@ -879,50 +907,43 @@
       flex: 1;
       overflow-y: auto;
       overscroll-behavior-y: contain;
-      padding: 18vh 14px 24vh;
+      padding: 14px 18px 26vh;
       scroll-behavior: smooth;
-      text-align: center;
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 89%, transparent 100%);
-      mask-image: linear-gradient(to bottom, transparent 0%, #000 11%, #000 89%, transparent 100%);
+      text-align: left;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(to bottom, transparent 0%, #000 8%, #000 88%, transparent 100%);
     }
     .fp-lyrics-line {
-      font-size: 1.38rem;
-      font-weight: 800;
-      line-height: 1.46;
-      letter-spacing: -0.01em;
-      color: rgba(255, 255, 255, 0.36);
-      padding: 11px 14px;
-      margin: 3px auto;
-      max-width: 94%;
-      border-radius: 14px;
-      text-align: center;
-      transform: scale(0.95);
-      will-change: transform, color;
-      transition: color 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), text-shadow 0.32s ease;
+      font-size: 1.28rem;
+      font-weight: 700;
+      line-height: 1.44;
+      color: rgba(255, 255, 255, 0.42);
+      padding: 8px 4px;
+      margin: 2px 0;
+      text-align: left;
+      transition: color 0.25s ease;
       cursor: pointer;
     }
     .fp-lyrics-line.past {
-      color: rgba(255, 255, 255, 0.48);
-      transform: scale(0.96);
+      color: rgba(255, 255, 255, 0.44);
     }
     .fp-lyrics-line.active {
       color: #ffffff;
-      transform: scale(1.06);
-      text-shadow: 0 4px 22px rgba(255, 255, 255, 0.38);
+      font-weight: 800;
     }
     .fp-lyrics-plain {
-      font-size: 1.14rem;
+      font-size: 1.12rem;
       font-weight: 600;
-      line-height: 1.68;
+      line-height: 1.62;
       color: rgba(255, 255, 255, 0.9);
-      padding: 7px 10px;
-      text-align: center;
+      padding: 6px 4px;
+      text-align: left;
     }
     .fp-lyrics-source {
-      margin-top: 22px;
-      font-size: 0.72rem;
+      margin-top: 20px;
+      font-size: 0.74rem;
       color: rgba(255, 255, 255, 0.48);
-      text-align: center;
+      text-align: left;
     }
     .fp-lyrics-footer {
       position: relative;
@@ -1562,10 +1583,29 @@
         <div id="fpBannerHint" class="fp-banner-hint hidden">Tap artwork to expand</div>
       </div>
       <h2 id="fpTitle" class="fp-title">Nothing playing</h2>
-      <p id="fpArtist" class="fp-artist" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:10px;">Select a song to play</p>
+      <p id="fpArtist" class="fp-artist" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:12px;">Select a song to play</p>
       <div id="fpLoadingPill" class="fp-loading-pill hidden">
         <span class="fp-load-dot"></span>
         <span>Loading audio...</span>
+      </div>
+
+      <div class="fp-pills">
+        <div class="fp-like-pill">
+          <button id="fpLikeBtn" class="fp-like-btn" onclick="toggleLikeCurrent('like')" title="Like">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
+            <span id="fpLikeTxt">Like</span>
+          </button>
+          <span class="fp-like-divider"></span>
+          <button id="fpDislikeBtn" class="fp-like-btn" onclick="toggleLikeCurrent('dislike')" title="Dislike">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg>
+          </button>
+        </div>
+        <button class="fp-pill" onclick="downloadCurrentTrack()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+          Download
+        </button>
+        <button class="fp-pill" onclick="saveCurrentOffline()">Save Offline</button>
+        <button class="fp-pill" onclick="saveCurrentToLibrary()">+ Save</button>
       </div>
 
       <div id="fpSlowQualityBanner" class="fp-slow-quality-banner hidden">
@@ -1581,7 +1621,7 @@
         </div>
       </div>
 
-      <div class="fp-controls" style="margin:12px 0 6px;">
+      <div class="fp-controls">
         <button id="fpShuffleBtn" class="icon-btn fp-toggle">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
         </button>
@@ -1602,25 +1642,6 @@
       <div id="fpLyricsGrabberBar" class="fp-lyrics-grabber-bar" onclick="openLyricsSheet('half')" title="Swipe up for lyrics">
         <span></span>
       </div>
-
-      <div class="fp-pills" style="margin:6px 0 4px;">
-        <div class="fp-like-pill">
-          <button id="fpLikeBtn" class="fp-like-btn" onclick="toggleLikeCurrent('like')" title="Like">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
-            <span id="fpLikeTxt">Like</span>
-          </button>
-          <span class="fp-like-divider"></span>
-          <button id="fpDislikeBtn" class="fp-like-btn" onclick="toggleLikeCurrent('dislike')" title="Dislike">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M15 3H6c-.83 0-1.54.5-1.84 1.22l-3.02 7.05c-.09.23-.14.47-.14.73v2c0 1.1.9 2 2 2h6.31l-.95 4.57-.03.32c0 .41.17.79.44 1.06L9.83 23l6.59-6.59c.36-.36.58-.86.58-1.41V5c0-1.1-.9-2-2-2zm4 0v12h4V3h-4z"/></svg>
-          </button>
-        </div>
-        <button class="fp-pill" onclick="downloadCurrentTrack()">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-          Download
-        </button>
-        <button class="fp-pill" onclick="saveCurrentOffline()">Save Offline</button>
-        <button class="fp-pill" onclick="saveCurrentToLibrary()">+ Save</button>
-      </div>
     </div>
 
     <div id="fpLyricsView" class="fp-lyrics-sheet">
@@ -1635,7 +1656,10 @@
               <div id="fpLyricsSub" class="song-sub" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Loading...</div>
             </div>
           </div>
-          <button class="icon-btn" onclick="closeLyricsSheet()" title="Close lyrics">
+          <button class="icon-btn" onclick="togglePlay()" title="Play/Pause" style="margin-right:2px;">
+            <svg id="fpLyricsHeaderPlayIcon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          </button>
+          <button class="icon-btn" onclick="openLyricsSheet('half')" title="Minimize lyrics">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6z"/></svg>
           </button>
         </div>
@@ -3007,6 +3031,8 @@
       if (!sheet) return;
       lyricsSheetMode = mode;
       activePlayerTab = 'lyrics';
+      fullPlayer.classList.toggle('lyrics-half', mode === 'half');
+      fullPlayer.classList.toggle('lyrics-full', mode === 'full');
       sheet.classList.toggle('open-half', mode === 'half');
       sheet.classList.toggle('open-full', mode === 'full');
       document.getElementById('fpTabSong').classList.remove('active');
@@ -3019,6 +3045,7 @@
     window.closeLyricsSheet = () => {
       const sheet = document.getElementById('fpLyricsView');
       lyricsSheetMode = 'closed';
+      fullPlayer.classList.remove('lyrics-half', 'lyrics-full');
       if (sheet) sheet.classList.remove('open-half', 'open-full');
       stopLyricsSyncLoop();
       if (activePlayerTab === 'lyrics') {
@@ -3224,6 +3251,8 @@
       document.getElementById('fpPlayIcon').innerHTML = svg;
       const lyrIcon = document.getElementById('fpLyricsPlayIcon');
       if (lyrIcon) lyrIcon.innerHTML = svg;
+      const lyrHdrIcon = document.getElementById('fpLyricsHeaderPlayIcon');
+      if (lyrHdrIcon) lyrHdrIcon.innerHTML = svg;
     }
 
     function updateNowPlayingUI(track, playing, loading, pos, dur) {
