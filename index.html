@@ -533,8 +533,8 @@
     }
     .full-player.banner-expanded #fpSongView {
       position: static;
-      justify-content: flex-end;
-      padding: 46vh 20px calc(20px + var(--safe-bottom));
+      justify-content: flex-start;
+      padding: 35vh 20px calc(18px + var(--safe-bottom));
     }
     .full-player.banner-expanded #fpQueueView {
       padding: 14px 12px calc(20px + var(--safe-bottom));
@@ -549,7 +549,7 @@
       left: 0;
       right: 0;
       width: 100%;
-      height: 58vh;
+      height: 47vh;
       margin: 0;
       z-index: 1;
       overflow: hidden;
@@ -764,12 +764,29 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .fp-lyrics-grabber-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 0 8px;
+      margin: 2px auto 0;
+      width: 100%;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .fp-lyrics-grabber-bar span {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.36);
+      display: block;
+    }
     .fp-lyrics-sheet {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      height: 50vh;
+      height: 41vh;
       z-index: 165;
       border-radius: 22px 22px 0 0;
       overflow: hidden;
@@ -783,7 +800,7 @@
       transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), height 0.34s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.34s ease, opacity 0.24s ease;
     }
     .fp-lyrics-sheet.open-half {
-      height: 50vh;
+      height: 41vh;
       transform: translateY(0);
       opacity: 1;
       pointer-events: auto;
@@ -1545,13 +1562,48 @@
         <div id="fpBannerHint" class="fp-banner-hint hidden">Tap artwork to expand</div>
       </div>
       <h2 id="fpTitle" class="fp-title">Nothing playing</h2>
-      <p id="fpArtist" class="fp-artist">Select a song to play</p>
+      <p id="fpArtist" class="fp-artist" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:10px;">Select a song to play</p>
       <div id="fpLoadingPill" class="fp-loading-pill hidden">
         <span class="fp-load-dot"></span>
         <span>Loading audio...</span>
       </div>
 
-      <div class="fp-pills">
+      <div id="fpSlowQualityBanner" class="fp-slow-quality-banner hidden">
+        <span>Taking a while at Highest quality</span>
+        <button onclick="switchToAutoQuality()">Switch to Auto</button>
+      </div>
+
+      <div class="fp-seek">
+        <input id="fpSeek" type="range" min="0" max="100" value="0" />
+        <div class="fp-times">
+          <span id="fpCurrentTime">0:00</span>
+          <span id="fpDuration">0:00</span>
+        </div>
+      </div>
+
+      <div class="fp-controls" style="margin:12px 0 6px;">
+        <button id="fpShuffleBtn" class="icon-btn fp-toggle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
+        </button>
+        <button id="fpPrevBtn" class="icon-btn">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button id="fpPlayBtn" class="fp-play-big">
+          <svg id="fpPlayIcon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button id="fpNextBtn" class="icon-btn">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+        <button id="fpRepeatBtn" class="icon-btn fp-toggle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
+        </button>
+      </div>
+
+      <div id="fpLyricsGrabberBar" class="fp-lyrics-grabber-bar" onclick="openLyricsSheet('half')" title="Swipe up for lyrics">
+        <span></span>
+      </div>
+
+      <div class="fp-pills" style="margin:6px 0 4px;">
         <div class="fp-like-pill">
           <button id="fpLikeBtn" class="fp-like-btn" onclick="toggleLikeCurrent('like')" title="Like">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z"/></svg>
@@ -1569,41 +1621,6 @@
         <button class="fp-pill" onclick="saveCurrentOffline()">Save Offline</button>
         <button class="fp-pill" onclick="saveCurrentToLibrary()">+ Save</button>
       </div>
-
-      <div id="fpSlowQualityBanner" class="fp-slow-quality-banner hidden">
-        <span>Taking a while at Highest quality</span>
-        <button onclick="switchToAutoQuality()">Switch to Auto</button>
-      </div>
-
-      <div class="fp-seek">
-        <input id="fpSeek" type="range" min="0" max="100" value="0" />
-        <div class="fp-times">
-          <span id="fpCurrentTime">0:00</span>
-          <span id="fpDuration">0:00</span>
-        </div>
-      </div>
-
-      <div class="fp-controls">
-        <button id="fpShuffleBtn" class="icon-btn fp-toggle">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>
-        </button>
-        <button id="fpPrevBtn" class="icon-btn">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
-        </button>
-        <button id="fpPlayBtn" class="fp-play-big">
-          <svg id="fpPlayIcon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-        </button>
-        <button id="fpNextBtn" class="icon-btn">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-        </button>
-        <button id="fpRepeatBtn" class="icon-btn fp-toggle">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>
-        </button>
-      </div>
-      <button class="fp-lyrics-hint" onclick="setPlayerTab('lyrics')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
-        <span>Swipe up for lyrics</span>
-      </button>
     </div>
 
     <div id="fpLyricsView" class="fp-lyrics-sheet">
@@ -2399,6 +2416,24 @@
             if (dy < -55) openLyricsSheet('half');
             else if (dy > 85) fullPlayer.classList.add('collapsed');
           }
+        });
+      }
+      const grabberBar = document.getElementById('fpLyricsGrabberBar');
+      if (grabberBar) {
+        let sy = 0, dy = 0, active = false;
+        grabberBar.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          sy = e.touches[0].clientY; dy = 0; active = true;
+        }, { passive: true });
+        grabberBar.addEventListener('touchmove', (e) => {
+          if (!active || e.touches.length !== 1) return;
+          dy = e.touches[0].clientY - sy;
+        }, { passive: true });
+        grabberBar.addEventListener('touchend', () => {
+          if (!active) return;
+          active = false;
+          if (dy < -110) openLyricsSheet('full');
+          else if (dy < -25) openLyricsSheet('half');
         });
       }
       if (lyricsHeader) {
@@ -3543,8 +3578,10 @@
         await fetch('/api/player/shuffle', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enabled: shuffleOn }) });
       }
     });
+    let repeatLockUntil = 0;
     document.getElementById('fpRepeatBtn').addEventListener('click', async () => {
       repeatMode = repeatMode === 'off' ? 'all' : repeatMode === 'all' ? 'one' : 'off';
+      repeatLockUntil = Date.now() + 1800;
       updateRepeatUI();
       showToast(`Repeat: ${repeatMode === 'one' ? 'One song' : repeatMode === 'all' ? 'All' : 'Off'}`);
       if (isNativePlayer) {
@@ -4584,7 +4621,9 @@
                 playIndex = st.index;
                 radioMode = Boolean(st.radio);
                 shuffleOn = Boolean(st.shuffle);
-                repeatMode = st.repeat || 'off';
+                if (Date.now() >= repeatLockUntil) {
+                  repeatMode = st.repeat || 'off';
+                }
                 document.getElementById('fpShuffleBtn').classList.toggle('active', shuffleOn);
                 updateRepeatUI();
                 updateNowPlayingUI(playQueue[playIndex], st.playing, st.loading, st.position, st.duration);
