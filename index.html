@@ -847,6 +847,207 @@
     .fp-lyrics-sheet.open-full .fp-lyrics-header {
       display: flex;
     }
+
+    .pc-only { display: none; }
+
+    /* DESKTOP / COMPUTER LAYOUT (>= 860px) */
+    @media (min-width: 860px) {
+      .pc-only { display: inline-flex; }
+      body {
+        background: radial-gradient(circle at 22% 0%, #1d1226 0%, #0a0a0f 55%, #050507 100%);
+      }
+      .status-bar-shield {
+        height: 36px;
+        -webkit-app-region: drag;
+        background: rgba(11, 11, 16, 0.92);
+      }
+      .app-shell {
+        max-width: none;
+        margin-left: 232px;
+        padding: 46px 36px 112px;
+      }
+      .topbar {
+        position: sticky;
+        top: 0;
+        padding: 8px 150px 12px 0;
+        background: transparent;
+        -webkit-app-region: drag;
+      }
+      .topbar .brand {
+        display: none;
+      }
+      .topbar-actions {
+        margin-left: auto;
+      }
+      .topbar button, .topbar input, .topbar a, .topbar .avatar-s,
+      .fp-top button, .fp-mode-pill, .mini-player button {
+        -webkit-app-region: no-drag;
+      }
+      .bottom-dock {
+        position: static;
+      }
+      .bottom-nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 84px;
+        width: 232px;
+        height: auto;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: stretch;
+        gap: 6px;
+        padding: 18px 14px 20px;
+        background: #0c0c12;
+        border-top: none;
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+        z-index: 130;
+      }
+      .bottom-nav::before {
+        content: 'Resonance';
+        display: flex;
+        align-items: center;
+        height: 38px;
+        font-size: 1.3rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #fff;
+        padding: 0 12px 14px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        -webkit-app-region: drag;
+      }
+      .bnav-btn {
+        flex: 0 0 auto !important;
+        flex-direction: row;
+        justify-content: flex-start;
+        align-items: center;
+        gap: 14px;
+        height: 44px;
+        padding: 0 14px;
+        border-radius: 10px;
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.68);
+        transition: background 0.16s ease, color 0.16s ease;
+      }
+      .bnav-btn:hover {
+        background: rgba(255, 255, 255, 0.07);
+        color: #fff;
+      }
+      .bnav-btn.active {
+        background: rgba(255, 0, 51, 0.16);
+        color: #ff4d6d;
+      }
+      #homeSongList.song-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 18px;
+      }
+      .home-lib-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+        gap: 16px;
+        overflow-x: visible;
+      }
+      .cat-grid {
+        grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+        gap: 14px;
+      }
+      .mini-player {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 84px;
+        margin: 0;
+        border-radius: 0;
+        padding: 0 24px;
+        gap: 16px;
+        background: rgba(15, 15, 22, 0.98);
+        backdrop-filter: blur(22px);
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        z-index: 145;
+      }
+      .mini-thumb {
+        width: 52px;
+        height: 52px;
+        border-radius: 8px;
+      }
+      .full-player.banner-expanded {
+        padding: 42px 36px 24px !important;
+        background: radial-gradient(circle at 30% 25%, #2a1829 0%, #100c14 60%, #07060a 100%);
+      }
+      .full-player.banner-expanded .fp-top {
+        padding: 8px 150px 0 8px;
+        max-width: 1180px;
+        width: 100%;
+        margin: 0 auto 14px;
+        position: relative;
+        z-index: 175;
+      }
+      .full-player.banner-expanded .fp-art-wrap {
+        position: relative;
+        width: 300px;
+        height: 300px;
+        margin: 0 auto 18px;
+        border-radius: 16px;
+        box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+      }
+      .full-player.banner-expanded .fp-art-wrap::after {
+        display: none;
+      }
+      .full-player.banner-expanded #fpSongView {
+        max-width: 500px;
+        margin: 0 auto;
+        padding: 6px 16px 16px;
+        justify-content: center;
+      }
+      .full-player.banner-expanded #fpQueueView {
+        max-width: 680px;
+        margin: 0 auto;
+        width: 100%;
+        height: calc(100vh - 140px);
+        overflow-y: auto;
+        padding: 12px 16px;
+      }
+      .full-player.banner-expanded.lyrics-half #fpSongView,
+      .full-player.banner-expanded.lyrics-full #fpSongView {
+        margin: 0 auto 0 6vw;
+        max-width: 440px;
+        padding: 12px 16px;
+      }
+      .full-player.banner-expanded.lyrics-half .fp-art-wrap {
+        width: 260px;
+        height: 260px;
+      }
+      .full-player.banner-expanded.lyrics-half .fp-pills {
+        display: flex;
+      }
+      .fp-lyrics-sheet.open-half,
+      .fp-lyrics-sheet.open-full {
+        left: auto;
+        right: 4vw;
+        top: 98px;
+        bottom: 28px;
+        width: 44vw;
+        max-width: 540px;
+        height: auto;
+        border-radius: 20px;
+        padding-top: 0;
+        transform: translate3d(0, 0, 0);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+      .fp-lyrics-sheet.open-half .fp-lyrics-header {
+        display: flex;
+      }
+      .fp-lyrics-sheet.open-half .fp-lyrics-footer {
+        display: none;
+      }
+      .fp-lyrics-body {
+        padding: 20vh 24px 28vh;
+      }
+    }
     .fp-lyrics-bg {
       position: absolute;
       inset: 0;
@@ -1545,12 +1746,24 @@
         <div id="miniTitle" class="song-title">Resonance</div>
         <div id="miniSub" class="song-sub">Tap any song to play</div>
       </div>
-      <div style="display:flex;align-items:center;gap:4px;" onclick="event.stopPropagation()">
-        <button id="miniDownloadBtn" class="icon-btn" title="Download MP3">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+      <div style="display:flex;align-items:center;gap:8px;" onclick="event.stopPropagation()">
+        <button class="icon-btn pc-only" onclick="prevTrack()" title="Previous">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
         </button>
         <button id="miniPlayBtn" class="icon-btn" title="Play/Pause">
           <svg id="miniPlayIcon" width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button class="icon-btn pc-only" onclick="nextTrack()" title="Next">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+        <button class="icon-btn pc-only" onclick="fullPlayer.classList.remove('collapsed'); setPlayerTab('lyrics');" title="Lyrics" style="width:auto;padding:0 10px;font-size:0.8rem;font-weight:600;border-radius:999px;background:rgba(255,255,255,0.08);">
+          Lyrics
+        </button>
+        <button class="icon-btn pc-only" onclick="fullPlayer.classList.remove('collapsed'); setPlayerTab('queue');" title="Up Next" style="width:auto;padding:0 10px;font-size:0.8rem;font-weight:600;border-radius:999px;background:rgba(255,255,255,0.08);">
+          Up Next
+        </button>
+        <button id="miniDownloadBtn" class="icon-btn" title="Download MP3">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
         </button>
       </div>
     </div>
@@ -3653,6 +3866,7 @@
     document.getElementById('fpRepeatBtn').addEventListener('click', async () => {
       repeatMode = repeatMode === 'off' ? 'all' : repeatMode === 'all' ? 'one' : 'off';
       repeatLockUntil = Date.now() + 1800;
+      if (!isNativePlayer) audioEl.loop = (repeatMode === 'one');
       updateRepeatUI();
       showToast(`Repeat: ${repeatMode === 'one' ? 'One song' : repeatMode === 'all' ? 'All' : 'Off'}`);
       if (isNativePlayer) {
@@ -3675,10 +3889,31 @@
       isSeeking = false;
     });
 
-    audioEl.addEventListener('playing', () => updateNowPlayingUI(playQueue[playIndex], true, false, audioEl.currentTime, audioEl.duration));
-    audioEl.addEventListener('pause', () => updateNowPlayingUI(playQueue[playIndex], false, false, audioEl.currentTime, audioEl.duration));
-    audioEl.addEventListener('timeupdate', () => updateNowPlayingUI(playQueue[playIndex], !audioEl.paused, false, audioEl.currentTime, audioEl.duration));
+    let pcLastClaimAt = 0;
+    audioEl.addEventListener('loadstart', () => updateNowPlayingUI(playQueue[playIndex], false, true, audioEl.currentTime || 0, audioEl.duration || 0));
+    audioEl.addEventListener('waiting', () => updateNowPlayingUI(playQueue[playIndex], false, true, audioEl.currentTime || 0, audioEl.duration || 0));
+    audioEl.addEventListener('playing', () => {
+      updateNowPlayingUI(playQueue[playIndex], true, false, audioEl.currentTime || 0, audioEl.duration || 0);
+      pcLastClaimAt = Date.now();
+      fetch('/api/playback/claim', { method: 'POST' }).catch(() => {});
+    });
+    audioEl.addEventListener('pause', () => updateNowPlayingUI(playQueue[playIndex], false, false, audioEl.currentTime || 0, audioEl.duration || 0));
+    audioEl.addEventListener('timeupdate', () => updateNowPlayingUI(playQueue[playIndex], !audioEl.paused, false, audioEl.currentTime || 0, audioEl.duration || 0));
     audioEl.addEventListener('ended', nextTrack);
+
+    document.addEventListener('keydown', (e) => {
+      if (isNativePlayer) return;
+      const tag = (e.target?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlay();
+      } else if (e.code === 'ArrowRight' && audioEl.src) {
+        audioEl.currentTime = Math.min(audioEl.duration || 0, (audioEl.currentTime || 0) + 5);
+      } else if (e.code === 'ArrowLeft' && audioEl.src) {
+        audioEl.currentTime = Math.max(0, (audioEl.currentTime || 0) - 5);
+      }
+    });
 
     window.saveCurrentToLibrary = () => playQueue[playIndex] && openAddToLibraryModal([playQueue[playIndex]]);
     window.saveCurrentOffline = () => {
@@ -3756,6 +3991,41 @@
       } catch {}
     }
 
+    let ytAuthConnected = false;
+    async function refreshYtAuthStatus() {
+      try {
+        const r = await fetch('/api/yt-auth/status');
+        if (r.ok) {
+          const d = await r.json();
+          ytAuthConnected = Boolean(d.connected);
+        }
+      } catch {}
+    }
+    window.onYoutubeAuthChanged = (connected) => {
+      ytAuthConnected = Boolean(connected);
+      showToast(ytAuthConnected ? 'YouTube account connected' : 'YouTube account disconnected');
+      if (!document.getElementById('modalBackdrop').classList.contains('hidden') && document.getElementById('setYtAuthRow')) {
+        openSettingsSheet();
+      }
+    };
+    window.connectYoutubeAccount = async () => {
+      try {
+        const r = await fetch('/api/yt-auth/connect', { method: 'POST' });
+        if (!r.ok) showToast('Available on Android app');
+      } catch {
+        showToast('Available on Android app');
+      }
+    };
+    window.disconnectYoutubeAccount = async () => {
+      try {
+        await fetch('/api/yt-auth/disconnect', { method: 'POST' });
+        ytAuthConnected = false;
+        showToast('YouTube account disconnected');
+        openSettingsSheet();
+      } catch {}
+    };
+    refreshYtAuthStatus();
+
     window.openSettingsSheet = () => {
       const u = authState?.user;
       const ent = authState?.entitlements;
@@ -3811,12 +4081,21 @@
           </div>
           <input id="setCrossfadeSec" type="range" min="2" max="12" value="${appSettings.crossfadeSeconds || 5}" oninput="document.getElementById('setCrossfadeVal').textContent=this.value+'s'" style="width:100%;margin-top:8px;accent-color:#ff2a5f;" />
         </div>
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:rgba(255,255,255,0.05);border-radius:10px;margin-bottom:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:rgba(255,255,255,0.05);border-radius:10px;margin-bottom:12px;">
           <label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;font-weight:600;cursor:pointer;">
             <input type="checkbox" id="setSaveHistory" ${isSaveHistoryEnabled() ? 'checked' : ''} style="width:17px;height:17px;accent-color:#ff2a5f;" />
             <span>Save Played Songs History</span>
           </label>
           <button class="pill-outline" style="border-color:rgba(255,107,129,0.5);color:#ff6b81;padding:4px 10px;" onclick="clearPlayHistory()">Clear</button>
+        </div>
+        <div id="setYtAuthRow" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:rgba(255,255,255,0.05);border-radius:10px;margin-bottom:14px;">
+          <div style="min-width:0;">
+            <div style="font-size:0.88rem;font-weight:600;">YouTube Account <span style="font-size:0.72rem;color:#aaa;">(Optional)</span></div>
+            <div id="setYtAuthSub" class="song-sub">${ytAuthConnected ? 'Connected • Uninterrupted playback' : 'Connect for faster & reliable streams'}</div>
+          </div>
+          ${ytAuthConnected
+            ? `<button class="pill-outline" style="border-color:rgba(255,107,129,0.5);color:#ff6b81;padding:5px 12px;flex-shrink:0;" onclick="disconnectYoutubeAccount()">Disconnect</button>`
+            : `<button class="pill-outline" style="background:#fff;color:#030303;border:none;padding:5px 12px;flex-shrink:0;" onclick="connectYoutubeAccount()">Connect</button>`}
         </div>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;">
           <div style="display:flex;gap:6px;">
@@ -4705,6 +4984,17 @@
               }
             } catch {}
           }, 900);
+        } else {
+          setInterval(async () => {
+            if (audioEl.paused || Date.now() - pcLastClaimAt < 4000) return;
+            try {
+              const r = await fetch('/api/playback/check').then((x) => x.json());
+              if (r.conflictDevice && !audioEl.paused) {
+                audioEl.pause();
+                showToast(`Paused — playing on ${r.conflictDevice}`);
+              }
+            } catch {}
+          }, 8000);
         }
       } catch {}
     })();
